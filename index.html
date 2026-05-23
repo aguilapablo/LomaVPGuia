@@ -364,6 +364,21 @@
     color: var(--ash-dim);
     margin-top: 5px;
   }
+  .team-page {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--gold);
+    background: #fbf4e2;
+    border: 1px solid var(--gold-dim);
+    border-radius: 20px;
+    padding: 1px 8px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
 
   .team-badge {
     font-family: 'JetBrains Mono', monospace;
@@ -385,69 +400,113 @@
 
   .casilleros {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
     padding-left: 36px;
   }
 
   .casillero {
-    aspect-ratio: 1;
     background: var(--crimson-soft);
     border: 1px solid rgba(176,58,58,0.3);
-    border-radius: 4px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--crimson);
+    gap: 8px;
+    padding: 8px 10px;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
     transition: all 0.18s cubic-bezier(.4,1.4,.5,1);
-    font-variant-numeric: tabular-nums;
     position: relative;
+    min-height: 42px;
   }
 
-  .casillero:active { transform: scale(0.8); }
+  .casillero:active { transform: scale(0.96); }
+
+  .cas-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--crimson);
+    flex-shrink: 0;
+    min-width: 22px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cas-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--ash);
+    line-height: 1.15;
+    letter-spacing: 0.2px;
+  }
 
   .casillero.got {
     background: var(--emerald-soft);
     border-color: rgba(61,122,90,0.4);
-    color: transparent;
   }
+  .casillero.got .cas-num { color: var(--emerald); }
+  .casillero.got .cas-name { color: var(--emerald); text-decoration: line-through; }
   .casillero.got::after {
     content: '✓';
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
+    position: absolute;
+    right: 8px; top: 50%;
+    transform: translateY(-50%);
     font-size: 13px; color: var(--emerald);
+    font-weight: 700;
   }
 
   /* Especiales: escudo (N1) y foto equipo (N13) */
   .casillero.special {
-    border-width: 2px;
+    border-width: 1.5px;
     border-color: var(--gold);
     background: #fbf4e2;
-    color: var(--gold);
   }
-  .casillero.special.got {
-    background: var(--emerald-soft);
-    border-color: var(--emerald);
-    color: transparent;
-  }
-  .casillero.special::before {
-    position: absolute;
-    top: -9px; left: 50%;
-    transform: translateX(-50%);
-    font-size: 11px;
-    line-height: 1;
-    z-index: 2;
-  }
-  .casillero.shield::before { content: '🛡️'; }
-  .casillero.squad::before { content: '📸'; }
+  .casillero.special .cas-num { color: var(--gold); }
+  .casillero.special .cas-name { color: var(--gold-dim); }
+  .casillero.special.got { background: var(--emerald-soft); border-color: var(--emerald); }
+  .casillero.special.got .cas-num,
+  .casillero.special.got .cas-name { color: var(--emerald); }
+
+  .casillero.shield .cas-num::before { content: '🛡️ '; }
+  .casillero.squad .cas-num::before { content: '📸 '; }
 
   .hidden { display: none !important; }
+
+  /* ===== TOTALS FOOTER ===== */
+  .totals {
+    margin: 22px 18px 8px;
+    background: #fbf8f0;
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .totals-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .totals-lbl {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ash);
+  }
+  .totals-val {
+    font-family: 'Anton', sans-serif;
+    font-size: 30px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .totals-val.faltan { color: var(--crimson); }
+  .totals-val.tengo { color: var(--emerald); }
 
   /* ===== FUN SHARE BAR ===== */
   .share-bar {
@@ -625,6 +684,17 @@
 
 <div class="list" id="teamsContainer"></div>
 
+<div class="totals" id="totals">
+  <div class="totals-row">
+    <span class="totals-lbl">Me faltan</span>
+    <span class="totals-val faltan" id="totFaltan">0</span>
+  </div>
+  <div class="totals-row">
+    <span class="totals-lbl">Ya tengo</span>
+    <span class="totals-val tengo" id="totTengo">0</span>
+  </div>
+</div>
+
 <div class="share-bar">
   <button class="share-btn" id="shareBtn">
     <span class="ico">⚽</span>
@@ -680,46 +750,86 @@
 
 <script>
   const teamsData = [
-    { name: 'Corea del Sur',   code: 'KOR', flag: '🇰🇷', missing: [8,12,14,20] },
-    { name: 'República Checa', code: 'CZE', flag: '🇨🇿', missing: [4,5,12,18] },
-    { name: 'Canadá',          code: 'CAN', flag: '🇨🇦', missing: [1,9,14,20] },
-    { name: 'Bosnia',          code: 'BIH', flag: '🇧🇦', missing: [8,12,20] },
-    { name: 'Brasil',          code: 'BRA', flag: '🇧🇷', missing: [20] },
-    { name: 'Marruecos',       code: 'MAR', flag: '🇲🇦', missing: [2,18,20] },
-    { name: 'Haití',           code: 'HAI', flag: '🇭🇹', missing: [8,12,13,17,20] },
-    { name: 'Escocia',         code: 'SCO', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', missing: [1,14,18] },
-    { name: 'Estados Unidos',  code: 'USA', flag: '🇺🇸', missing: [5,7,8,12,14,17] },
-    { name: 'Paraguay',        code: 'PAR', flag: '🇵🇾', missing: [10,11,16,20] },
-    { name: 'Australia',       code: 'AUS', flag: '🇦🇺', missing: [8,9,16,19] },
-    { name: 'Turquía',         code: 'TUR', flag: '🇹🇷', missing: [2,5,9,12] },
-    { name: 'Alemania',        code: 'GER', flag: '🇩🇪', missing: [6,9,19,20] },
-    { name: 'Curazao',         code: 'CUW', flag: '🇨🇼', missing: [9,14,20] },
-    { name: 'Costa de Marfil', code: 'CIV', flag: '🇨🇮', missing: [4,18,20] },
-    { name: 'Ecuador',         code: 'ECU', flag: '🇪🇨', missing: [3,4,8,18] },
-    { name: 'Países Bajos',    code: 'NED', flag: '🇳🇱', missing: [2,7,10] },
-    { name: 'Suecia',          code: 'SWE', flag: '🇸🇪', missing: [5,11,12,17] },
-    { name: 'Túnez',           code: 'TUN', flag: '🇹🇳', missing: [7,15,19] },
-    { name: 'Bélgica',         code: 'BEL', flag: '🇧🇪', missing: [3,18] },
-    { name: 'Egipto',          code: 'EGY', flag: '🇪🇬', missing: [17] },
-    { name: 'Irán',            code: 'IRN', flag: '🇮🇷', missing: [1,5,6,8,9,14] },
-    { name: 'Nueva Zelanda',   code: 'NZL', flag: '🇳🇿', missing: [4,9,17] },
-    { name: 'Cabo Verde',      code: 'CPV', flag: '🇨🇻', missing: [14,18] },
-    { name: 'Arabia Saudita',  code: 'KSA', flag: '🇸🇦', missing: [2,6,15,19] },
-    { name: 'Uruguay',         code: 'URU', flag: '🇺🇾', missing: [3,6,8,14,20] },
-    { name: 'Senegal',         code: 'SEN', flag: '🇸🇳', missing: [6,10,19] },
-    { name: 'Irak',            code: 'IRQ', flag: '🇮🇶', missing: [7,11,15,16,20] },
-    { name: 'Noruega',         code: 'NOR', flag: '🇳🇴', missing: [11,19,20] },
-    { name: 'Argelia',         code: 'ALG', flag: '🇩🇿', missing: [18] },
-    { name: 'Austria',         code: 'AUT', flag: '🇦🇹', missing: [3,4,7,18,19] },
-    { name: 'Jordania',        code: 'JOR', flag: '🇯🇴', missing: [8,16,20] },
-    { name: 'Congo',           code: 'COD', flag: '🇨🇩', missing: [3,6,7,10,16,17,20] },
-    { name: 'Uzbekistán',      code: 'UZB', flag: '🇺🇿', missing: [20] },
-    { name: 'Colombia',        code: 'COL', flag: '🇨🇴', missing: [5,7,11,18] },
-    { name: 'Inglaterra',      code: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', missing: [14,19] },
-    { name: 'Croacia',         code: 'CRO', flag: '🇭🇷', missing: [5] },
-    { name: 'Ghana',           code: 'GHA', flag: '🇬🇭', missing: [3,9] },
-    { name: 'Panamá',          code: 'PAN', flag: '🇵🇦', missing: [9,13] },
-    { name: 'Copa del Mundo',  code: 'FWC', flag: '🏆', missing: [1,11,12] },
+    { name: 'Corea del Sur',   code: 'KOR', page: 12, flag: '🇰🇷', missing: [8,12,14,20],
+      players: {8:'Tae-seok Lee', 12:'Kang-in Lee', 14:'Seung-ho Paik', 20:'Hyeon-Gyu Oh'} },
+    { name: 'República Checa', code: 'CZE', page: 14, flag: '🇨🇿', missing: [4,5,12,18],
+      players: {4:'Ladislav Krejci', 5:'Vladimir Coufal', 12:'Tomas Soucek', 18:'Vaclav Cerny'} },
+    { name: 'Canadá',          code: 'CAN', page: 16, flag: '🇨🇦', missing: [1,9,14],
+      players: {1:'Escudo', 9:'Kamal Miller', 14:'Jacob Shaffelburg'} },
+    { name: 'Bosnia',          code: 'BIH', page: 18, flag: '🇧🇦', missing: [8,12,20],
+      players: {8:'Amir Hadziahmetovic', 12:'Ivan Basic', 20:'Haris Tabakovic'} },
+    { name: 'Brasil',          code: 'BRA', page: 24, flag: '🇧🇷', missing: [20],
+      players: {20:'Estévão'} },
+    { name: 'Marruecos',       code: 'MAR', page: 26, flag: '🇲🇦', missing: [2,18,20],
+      players: {2:'Yassine Bounou', 18:'Soufiane Rahimi', 20:'Ayoub El Kaabi'} },
+    { name: 'Haití',           code: 'HAI', page: 28, flag: '🇭🇹', missing: [8,12,13,17,20],
+      players: {8:'Garven Metusala', 12:'Jean-Ricner Bellegarde', 13:'Foto de equipo', 17:'Ruben Providence', 20:'Frantzdy Pierrot'} },
+    { name: 'Escocia',         code: 'SCO', page: 30, flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', missing: [1,14,18],
+      players: {1:'Escudo', 14:'Lewis Ferguson', 18:'Lyndon Dykes'} },
+    { name: 'Estados Unidos',  code: 'USA', page: 32, flag: '🇺🇸', missing: [5,7,8,12,14,17],
+      players: {5:'Mark McKenzie', 7:'Antonee Robinson', 8:'Tyler Adams', 12:'Timothy Weah', 14:'Diego Luna', 17:'Brenden Aaronson'} },
+    { name: 'Paraguay',        code: 'PAR', page: 34, flag: '🇵🇾', missing: [10,11,16],
+      players: {10:'Diego Gomez', 11:'Damián Bobadilla', 16:'A. Romero Gamarra'} },
+    { name: 'Australia',       code: 'AUS', page: 36, flag: '🇦🇺', missing: [8,9,16,19],
+      players: {8:'Cameron Burgess', 9:'Lewis Miller', 16:'Patrick Yazbek', 19:'Nestory Irankunda'} },
+    { name: 'Turquía',         code: 'TUR', page: 38, flag: '🇹🇷', missing: [2,12],
+      players: {2:'Ugurcan Cakir', 12:'Orkun Kokcu'} },
+    { name: 'Alemania',        code: 'GER', page: 40, flag: '🇩🇪', missing: [6,9,19,20],
+      players: {6:'Antonio Rüdiger', 9:'Maximilian Mittelstadt', 19:'Karim Adeyemi', 20:'Nick Woltemade'} },
+    { name: 'Curazao',         code: 'CUW', page: 42, flag: '🇨🇼', missing: [9,14,20],
+      players: {9:'Livano Comenencia', 14:'Tahith Chong', 20:'Sontje Hansen'} },
+    { name: 'Costa de Marfil', code: 'CIV', page: 44, flag: '🇨🇮', missing: [4,18,20],
+      players: {4:'Wilfried Singo', 18:'Yan Diomande', 20:'Oumar Diakite'} },
+    { name: 'Ecuador',         code: 'ECU', page: 46, flag: '🇪🇨', missing: [3,4,8,18],
+      players: {3:'Gonzalo Valle', 4:'Piero Hincapié', 8:'Joel Ordóñez', 18:'Alan Minda'} },
+    { name: 'Países Bajos',    code: 'NED', page: 48, flag: '🇳🇱', missing: [2,7,10],
+      players: {2:'Bart Verbruggen', 7:'Nathan Aké', 10:'Tijjani Reijnders'} },
+    { name: 'Suecia',          code: 'SWE', page: 52, flag: '🇸🇪', missing: [5,12,17],
+      players: {5:'Emil Holm', 12:'Mattias Svanberg', 17:'Dejan Kulusevski'} },
+    { name: 'Túnez',           code: 'TUN', page: 54, flag: '🇹🇳', missing: [7,15,19],
+      players: {7:'Ali Abdi', 15:'Elias Achouri', 19:'Sayfallah Ltaief'} },
+    { name: 'Bélgica',         code: 'BEL', page: 58, flag: '🇧🇪', missing: [3,18],
+      players: {3:'Arthur Theate', 18:'Leandro Trossard'} },
+    { name: 'Egipto',          code: 'EGY', page: 60, flag: '🇪🇬', missing: [17],
+      players: {17:'Mohamed Salah'} },
+    { name: 'Irán',            code: 'IRN', page: 62, flag: '🇮🇷', missing: [5,6,8,9,14],
+      players: {5:'Milad Mohammadi', 6:'Shojae Khalilzadeh', 8:'Hossein Kanaani', 9:'Sadegh Moharrami', 14:'Omid Noorafkan'} },
+    { name: 'Nueva Zelanda',   code: 'NZL', page: 64, flag: '🇳🇿', missing: [4,9,17],
+      players: {4:'Michael Boxall', 9:'Finn Surman', 17:'Jurgen Locadia'} },
+    { name: 'Cabo Verde',      code: 'CPV', page: 68, flag: '🇨🇻', missing: [14,18],
+      players: {14:'', 18:''} },
+    { name: 'Arabia Saudita',  code: 'KSA', page: 70, flag: '🇸🇦', missing: [2,6,15,19],
+      players: {2:'', 6:'', 15:'', 19:''} },
+    { name: 'Uruguay',         code: 'URU', page: 72, flag: '🇺🇾', missing: [3,6,8,14],
+      players: {3:'', 6:'', 8:'', 14:''} },
+    { name: 'Senegal',         code: 'SEN', page: 76, flag: '🇸🇳', missing: [6,10,19],
+      players: {6:'', 10:'', 19:''} },
+    { name: 'Irak',            code: 'IRQ', page: 78, flag: '🇮🇶', missing: [7,11,15,16,20],
+      players: {7:'', 11:'', 15:'', 16:'', 20:''} },
+    { name: 'Noruega',         code: 'NOR', page: 80, flag: '🇳🇴', missing: [11,19,20],
+      players: {11:'', 19:'', 20:''} },
+    { name: 'Argelia',         code: 'ALG', page: 84, flag: '🇩🇿', missing: [18],
+      players: {18:''} },
+    { name: 'Austria',         code: 'AUT', page: 86, flag: '🇦🇹', missing: [3,4,7,18,19],
+      players: {3:'', 4:'', 7:'', 18:'', 19:''} },
+    { name: 'Jordania',        code: 'JOR', page: 88, flag: '🇯🇴', missing: [8,16,20],
+      players: {8:'', 16:'', 20:''} },
+    { name: 'Congo',           code: 'COD', page: 92, flag: '🇨🇩', missing: [3,6,7,10,16,17,20],
+      players: {3:'', 6:'', 7:'', 10:'', 16:'', 17:'', 20:''} },
+    { name: 'Uzbekistán',      code: 'UZB', page: 94, flag: '🇺🇿', missing: [20],
+      players: {20:''} },
+    { name: 'Colombia',        code: 'COL', page: 96, flag: '🇨🇴', missing: [5,7,11,18],
+      players: {5:'', 7:'', 11:'', 18:''} },
+    { name: 'Inglaterra',      code: 'ENG', page: 98, flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', missing: [14,19],
+      players: {14:'', 19:''} },
+    { name: 'Croacia',         code: 'CRO', page: 100, flag: '🇭🇷', missing: [5],
+      players: {5:''} },
+    { name: 'Ghana',           code: 'GHA', page: 102, flag: '🇬🇭', missing: [3,9],
+      players: {3:'', 9:''} },
+    { name: 'Panamá',          code: 'PAN', page: 104, flag: '🇵🇦', missing: [9,13],
+      players: {9:'', 13:'Foto de equipo'} },
+    { name: 'Copa del Mundo',  code: 'FWC', page: 0, flag: '🏆', missing: [1,11,12],
+      players: {1:'Emblema', 11:'', 12:''} },
   ];
 
   const TOTAL_STICKERS = teamsData.length * 20;
@@ -800,7 +910,7 @@
          <span class="team-flag">${team.flag}</span>
          <span class="team-info">
            <span class="team-code">${team.code} <span class="team-badge"></span></span>
-           <span class="team-name">${team.name}</span>
+           <span class="team-name">${team.name}${team.page ? ` <span class="team-page">pág. ${team.page}</span>` : ''}</span>
          </span>`;
       card.appendChild(head);
 
@@ -820,17 +930,22 @@
   function makeCell(team, num) {
     const cell = document.createElement('div');
     cell.className = 'casillero';
-    cell.textContent = num;
     cell.dataset.num = num;
 
-    // Destacar especiales: N°1 = escudo (FWC = copa), N°13 = foto de equipo
+    // Determinar etiqueta de la figurita
+    let label = '';
     if (num === 1) {
       cell.classList.add('special', 'shield');
-      cell.title = team.code === 'FWC' ? 'Copa' : 'Escudo';
+      label = team.code === 'FWC' ? 'Copa' : 'Escudo';
     } else if (num === 13) {
       cell.classList.add('special', 'squad');
-      cell.title = 'Foto de equipo';
+      label = 'Foto de equipo';
+    } else if (team.players && team.players[num]) {
+      label = team.players[num];
     }
+
+    cell.innerHTML = `<span class="cas-num">${num}</span>` +
+      (label ? `<span class="cas-name">${label}</span>` : '');
 
     refreshCellState(cell, team, num);
     cell.addEventListener('click', () => handleTap(team, num, cell));
@@ -867,7 +982,13 @@
   }
 
   function updateStats() {
-    // Indicadores removidos — nada que actualizar arriba
+    const totalLista = totalMissing();       // suma de toda la lista de faltantes
+    const tengo = gotSet.size;               // las que ya consiguió (tachadas)
+    const faltan = totalLista - tengo;       // las que todavía le faltan
+    const elF = document.getElementById('totFaltan');
+    const elT = document.getElementById('totTengo');
+    if (elF) elF.textContent = faltan;
+    if (elT) elT.textContent = tengo;
   }
 
   function applyFilter() {
