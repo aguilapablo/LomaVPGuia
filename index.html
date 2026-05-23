@@ -6,271 +6,349 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MATU AGUILA">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f7f9f7">
 <meta name="color-scheme" content="light">
 <title>MATU AGUILA ⚽</title>
-
-<!--
-╔══════════════════════════════════════════════════════════════════╗
-║  FIGURITAS MATU AGUILA — FIFA World Cup 2026                     ║
-║  Versión: 1.0  |  Storage: figuritas_matu_v5                     ║
-╠══════════════════════════════════════════════════════════════════╣
-║  ARQUITECTURA (todo en un .html, secciones independientes):      ║
-║                                                                  ║
-║  [1] DATA    — teamsData[]. Única sección que cambia             ║
-║               cuando Matu consigue figuritas.                    ║
-║                                                                  ║
-║  [2] LÓGICA  — Storage, State, Events, Share.                    ║
-║               Nunca tocar salvo que cambie una funcionalidad.    ║
-║                                                                  ║
-║  [3] RENDER  — build(), makeCell(), updateCounter(), etc.        ║
-║               Sabe qué clases CSS poner, pero no las define.     ║
-║                                                                  ║
-║  [4] SKIN    — Todo el CSS. Reemplazar este bloque completo      ║
-║               para cambiar el aspecto sin tocar nada más.        ║
-║               CONTRATO: el skin DEBE estilar estas clases:       ║
-║               body, .header, .counter.faltan, .counter.tengo,    ║
-║               .sbox, .sbox-chip, .team, .team.done,             ║
-║               .casillero, .casillero.got, .casillero.special,   ║
-║               .casillero.shield, .casillero.squad,              ║
-║               .cas-num, .cas-name, .team-badge-inline,          ║
-║               .share-btn-big, .sheet, .toast, .totals           ║
-║                                                                  ║
-║  [5] SHELL   — HTML puro con IDs/clases. Sin estilos inline.     ║
-║               IDs fijos que el render usa:                       ║
-║               #teamsContainer, #specialPanel,                   ║
-║               #cntFaltan, #cntTengo, #totFaltan, #totTengo,     ║
-║               #search, #shareSheet, #toast                       ║
-╚══════════════════════════════════════════════════════════════════╝
--->
-
-
-<!-- ═══════════════════════════════════════════════════════════════
-     SECCIÓN 4 · SKIN
-     Reemplazá TODO este bloque <style> para cambiar el aspecto.
-     La lógica, datos y HTML no se tocan.
-     Skin activo: "Kid" — Nunito, colores vivos, animaciones
-     ═══════════════════════════════════════════════════════════════ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
 
+<!-- ═══ SECCIÓN 4 · SKIN — reemplazar todo este bloque para cambiar el aspecto ═══
+     Clases contrato: .header, .tab, .tab.active, .chalkboard, .chalk-num,
+     .sbox, .team, .team.done, .casillero, .casillero.got, .casillero.special,
+     .cas-num, .cas-name, .rep-cell, .rep-count, .peg-chip, .qr-panel,
+     .match-give, .match-get, .sheet, .toast                                     -->
 <style>
-/* ── SKIN: CALM ─────────────────────────────────────────────────
-   Paleta tranquila: verdes salvia, azul cielo, arena, lavanda    */
 :root {
-  --green:       #4a7c59;
-  --green-light: #e8f5ee;
-  --green-dim:   #3a6347;
-  --red:         #c0604a;
-  --red-light:   #fdf0ed;
-  --gold:        #c8973a;
-  --gold-light:  #fdf5e6;
-  --gold-dark:   #8a6420;
-  --blue:        #5b8db8;
-  --blue-light:  #e8f1f8;
-  --gray:        #7a8591;
-  --gray-light:  #f4f5f6;
-  --gray-200:    #e2e5e8;
-  --dark:        #2d3748;
+  --green:       #4a7c59;  --green-light: #e8f5ee;  --green-dim: #3a6347;
+  --red:         #c0604a;  --red-light:   #fdf0ed;
+  --gold:        #c8973a;  --gold-light:  #fdf5e6;   --gold-dark: #8a6420;
+  --blue:        #5b8db8;  --blue-light:  #e8f1f8;   --blue-dark: #3a6a94;
+  --purple:      #7c5cbf;  --purple-light:#f0ebfa;
+  --gray:        #7a8591;  --gray-light:  #f4f5f6;   --gray-200:  #e2e5e8;
+  --dark:        #2d3748;  --bg:          #f7f9f7;
   --font-display:'Anton', sans-serif;
   --font-body:   'Nunito', sans-serif;
   --font-mono:   'JetBrains Mono', monospace;
+  --font-chalk:  'Caveat', cursive;
   --safe-top:    env(safe-area-inset-top, 0px);
   --safe-bot:    env(safe-area-inset-bottom, 0px);
 }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--dark);font-family:var(--font-body);-webkit-font-smoothing:antialiased;color-scheme:light only;overscroll-behavior-y:contain}
+body{padding-bottom:calc(var(--safe-bot)+24px)}
 
-/* ── Reset ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { background: #f7f9f7; color: var(--dark); font-family: var(--font-body); -webkit-font-smoothing: antialiased; color-scheme: light only; overscroll-behavior-y: contain; }
-body { padding-bottom: calc(var(--safe-bot) + 24px); }
+/* ── Header ── */
+.header{background:var(--bg);padding:calc(var(--safe-top)+14px) 16px 0;border-bottom:1.5px solid var(--gray-200)}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.title-eyebrow{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:3px}
+.title-name{font-family:var(--font-display);font-size:34px;line-height:1;color:var(--dark)}
+.share-btn-mini{background:var(--blue);color:#fff;border:none;border-radius:50px;padding:10px 16px;font-family:var(--font-body);font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(91,141,184,.3);transition:transform .15s;white-space:nowrap}
+.share-btn-mini:active{transform:scale(.93)}
 
-/* ── Header (sticky) ── */
-.header { background: #f7f9f7; padding: calc(var(--safe-top) + 14px) 16px 16px; border-bottom: 1.5px solid var(--gray-200); }
-.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.title-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); margin-bottom: 3px; }
-.title-name { font-family: var(--font-display); font-size: 36px; line-height: 1; color: var(--dark); }
+/* ── Tabs ── */
+.tabs{display:flex;gap:0;margin:0 -16px;border-top:1.5px solid var(--gray-200)}
+.tab{flex:1;background:transparent;border:none;border-bottom:3px solid transparent;padding:12px 4px 10px;font-family:var(--font-body);font-size:13px;font-weight:800;color:var(--gray);cursor:pointer;transition:color .2s,border-color .2s;display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:.3px}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-badge{font-size:10px;font-weight:900;background:var(--gray-200);color:var(--gray);border-radius:20px;padding:1px 7px;transition:background .2s,color .2s}
+.tab.active .tab-badge{background:var(--blue);color:#fff}
 
-/* ── Share button (header, mini) ── */
-.share-btn-mini { background: var(--blue); color: #fff; border: none; border-radius: 50px; padding: 10px 18px; font-family: var(--font-body); font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(91,141,184,.3); transition: transform .15s; white-space: nowrap; }
-.share-btn-mini:active { transform: scale(.93); }
-
-/* ── Chalkboard counter ── */
-.chalkboard { background: #3a5c45; border-radius: 18px; padding: 16px 20px 14px; text-align: center; position: relative; overflow: hidden; box-shadow: inset 0 2px 10px rgba(0,0,0,0.25), 0 2px 0 #2a4433; border: 3px solid #5a4a30; }
-.chalkboard::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(255,255,255,0.025) 30px, rgba(255,255,255,0.025) 31px); pointer-events: none; }
-.chalk-label { font-family: 'Caveat', cursive; font-size: 20px; color: rgba(255,255,255,0.65); letter-spacing: 1px; margin-bottom: 2px; }
-.chalk-num { font-family: 'Caveat', cursive; font-size: 80px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 1px 1px 0 rgba(255,255,255,.12), 0 0 24px rgba(255,255,255,.15); letter-spacing: -2px; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
-.chalk-num.pop { animation: chalkPop .4s cubic-bezier(.3,1.7,.5,1); }
-@keyframes chalkPop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-.chalk-sub { font-family: 'Caveat', cursive; font-size: 17px; color: rgba(255,255,255,.45); margin-top: 2px; letter-spacing: 2px; }
+/* ── Pizarrón ── */
+.chalkboard{background:#3a5c45;border-radius:18px;padding:14px 20px 12px;text-align:center;position:relative;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.25),0 2px 0 #2a4433;border:3px solid #5a4a30;margin:0 0 12px}
+.chalkboard::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 30px,rgba(255,255,255,.025) 30px,rgba(255,255,255,.025) 31px);pointer-events:none}
+.chalk-label{font-family:var(--font-chalk);font-size:18px;color:rgba(255,255,255,.65);letter-spacing:1px;margin-bottom:2px}
+.chalk-num{font-family:var(--font-chalk);font-size:72px;font-weight:700;line-height:1;color:#fff;text-shadow:1px 1px 0 rgba(255,255,255,.12),0 0 24px rgba(255,255,255,.15);letter-spacing:-2px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.chalk-num.pop{animation:chalkPop .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes chalkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.chalk-sub{font-family:var(--font-chalk);font-size:15px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:2px}
 
 /* ── Special panel ── */
-.special-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px 0; }
-.sbox { background: var(--gold-light); border: 1.5px solid #e0c080; border-radius: 14px; padding: 10px 12px; }
-.sbox-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-dark); }
-.sbox-count { margin-left: auto; font-family: var(--font-display); font-size: 18px; color: var(--gold-dark); }
-.sbox-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.sbox-chip { background: #fff; border: 1.5px solid #d4a84a; border-radius: 20px; padding: 2px 9px; font-size: 12px; font-weight: 800; color: var(--gold-dark); }
-.sbox-none { font-size: 13px; color: var(--green); font-weight: 800; }
+.special-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sbox{background:var(--gold-light);border:1.5px solid #e0c080;border-radius:14px;padding:10px 12px}
+.sbox-head{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold-dark)}
+.sbox-count{margin-left:auto;font-family:var(--font-display);font-size:18px;color:var(--gold-dark)}
+.sbox-chips{display:flex;flex-wrap:wrap;gap:4px}
+.sbox-chip{background:#fff;border:1.5px solid #d4a84a;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:800;color:var(--gold-dark)}
+.sbox-none{font-size:12px;color:var(--green);font-weight:800}
 
 /* ── Search ── */
-.search-wrap { padding: 12px 16px 0; position: relative; }
-.search { width: 100%; background: #fff; border: 1.5px solid var(--gray-200); border-radius: 50px; padding: 12px 16px 12px 42px; font-family: var(--font-body); font-size: 16px; font-weight: 700; color: var(--dark); -webkit-appearance: none; transition: border-color .2s; }
-.search:focus { outline: none; border-color: var(--blue); }
-.search-ico { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); font-size: 17px; pointer-events: none; }
+.search-wrap{margin-bottom:12px;position:relative}
+.search{width:100%;background:#fff;border:1.5px solid var(--gray-200);border-radius:50px;padding:11px 16px 11px 40px;font-family:var(--font-body);font-size:15px;font-weight:700;color:var(--dark);-webkit-appearance:none;transition:border-color .2s}
+.search:focus{outline:none;border-color:var(--blue)}
+.search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
 
 /* ── Section label ── */
-.section-lbl { padding: 16px 16px 7px; font-size: 12px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); display: flex; align-items: center; gap: 8px; }
-.section-lbl::after { content: ''; flex: 1; height: 1.5px; background: var(--gray-200); border-radius: 2px; }
+.section-lbl{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--gray);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.section-lbl::after{content:'';flex:1;height:1.5px;background:var(--gray-200);border-radius:2px}
 
 /* ── Team cards ── */
-.list { padding: 0 16px; }
-.team { background: #fff; border: 1.5px solid var(--gray-200); border-radius: 18px; margin-bottom: 12px; overflow: hidden; transition: opacity .4s, border-color .3s; animation: cardIn .4s cubic-bezier(.2,.8,.3,1) backwards; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
-@keyframes cardIn { from { opacity: 0; transform: translateY(14px); } }
-.team.done { opacity: .4; border-color: var(--green); border-style: dashed; }
+.team{background:#fff;border:1.5px solid var(--gray-200);border-radius:18px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);animation:cardIn .4s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}}
+.team.done{opacity:.4;border-color:var(--green);border-style:dashed}
+.team-head{padding:12px 14px 0;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.team-flag{font-size:28px;line-height:1;flex-shrink:0}
+.team-info{flex:1;min-width:0}
+.team-code{font-family:var(--font-display);font-size:22px;line-height:1;color:var(--dark);display:flex;align-items:center;gap:6px}
+.team-badge-inline{font-family:var(--font-body);font-size:11px;font-weight:900;background:var(--red);color:#fff;border-radius:20px;padding:1px 8px;transition:background .3s}
+.team.done .team-badge-inline{background:var(--green)}
+.team-country{font-size:11px;font-weight:700;color:var(--gray);margin-top:2px;display:flex;align-items:center;gap:6px}
+.team-page{font-size:10px;font-weight:800;background:var(--gold-light);color:var(--gold-dark);border:1.5px solid #e0c080;border-radius:20px;padding:1px 7px}
+.team-toggle{width:28px;height:28px;border-radius:50%;background:var(--gray-light);border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .25s;color:var(--gray)}
+.team-toggle.open{transform:rotate(180deg);background:var(--gold-light)}
 
-/* ── Team head ── */
-.team-head { padding: 13px 14px 0; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; -webkit-user-select: none; }
-.team-flag { font-size: 32px; line-height: 1; flex-shrink: 0; }
-.team-info { flex: 1; min-width: 0; }
-.team-code { font-family: var(--font-display); font-size: 24px; line-height: 1; color: var(--dark); display: flex; align-items: center; gap: 7px; }
-.team-badge-inline { font-family: var(--font-body); font-size: 12px; font-weight: 900; background: var(--red); color: #fff; border-radius: 20px; padding: 2px 9px; transition: background .3s; }
-.team.done .team-badge-inline { background: var(--green); }
-.team-country { font-size: 12px; font-weight: 700; color: var(--gray); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
-.team-page { font-size: 11px; font-weight: 800; background: var(--gold-light); color: var(--gold-dark); border: 1.5px solid #e0c080; border-radius: 20px; padding: 1px 8px; }
-.team-toggle { width: 30px; height: 30px; border-radius: 50%; background: var(--gray-light); border: none; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .2s, transform .25s; color: var(--gray); }
-.team-toggle.open { transform: rotate(180deg); background: var(--gold-light); }
+/* ── Faltan chips ── */
+.casilleros{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 14px}
+.casillero{background:var(--red-light);border:1.5px solid rgba(192,96,74,.2);border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s cubic-bezier(.3,1.6,.5,1),background .2s;min-height:44px;position:relative;overflow:hidden}
+.casillero:active{transform:scale(.93)}
+.cas-num{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--red);flex-shrink:0;min-width:20px;text-align:center}
+.cas-name{font-size:11px;font-weight:700;color:#a04535;line-height:1.2}
+.casillero.got{background:var(--green-light);border-color:rgba(74,124,89,.25)}
+.casillero.got .cas-num{color:var(--green-dim)}
+.casillero.got .cas-name{color:var(--green-dim);text-decoration:line-through}
+.casillero.got::after{content:'✓';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:900;color:var(--green)}
+.casillero.special{background:var(--gold-light);border:2px solid #e0c080}
+.casillero.special .cas-num{color:var(--gold-dark)}
+.casillero.special .cas-name{color:var(--gold-dark)}
+.casillero.special.got{background:var(--green-light);border-color:var(--green)}
 
-/* ── Sticker chips ── */
-.casilleros { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 11px 14px 15px; }
-.casillero { background: var(--red-light); border: 1.5px solid rgba(192,96,74,.2); border-radius: 12px; padding: 10px 11px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .15s cubic-bezier(.3,1.6,.5,1), background .2s; min-height: 46px; position: relative; overflow: hidden; }
-.casillero:active { transform: scale(.93); }
-.cas-num { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--red); flex-shrink: 0; min-width: 22px; text-align: center; }
-.cas-name { font-size: 12px; font-weight: 700; color: #a04535; line-height: 1.2; }
-.casillero.got { background: var(--green-light); border-color: rgba(74,124,89,.25); }
-.casillero.got .cas-num { color: var(--green-dim); }
-.casillero.got .cas-name { color: var(--green-dim); text-decoration: line-through; }
-.casillero.got::after { content: '✓'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 15px; font-weight: 900; color: var(--green); }
-.casillero.special { background: var(--gold-light); border: 2px solid #e0c080; }
-.casillero.special .cas-num { color: var(--gold-dark); }
-.casillero.special .cas-name { color: var(--gold-dark); }
-.casillero.special.got { background: var(--green-light); border-color: var(--green); }
+/* ── Repetidas chips ── */
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 14px}
+.rep-cell{background:#fff;border:1.5px solid var(--gray-200);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:6px;min-height:44px}
+.rep-num{font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--blue-dark);flex-shrink:0;min-width:20px;text-align:center}
+.rep-name{font-size:10px;font-weight:700;color:var(--gray);line-height:1.2;flex:1;min-width:0}
+.rep-controls{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.rep-btn{width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.rep-btn.minus{background:var(--gray-light);color:var(--gray)}
+.rep-btn.minus:active{transform:scale(.85)}
+.rep-btn.plus{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(91,141,184,.4)}
+.rep-btn.plus:active{transform:scale(.85)}
+.rep-count{font-family:var(--font-display);font-size:18px;color:var(--blue-dark);min-width:18px;text-align:center}
+.rep-cell.has-reps{background:var(--blue-light);border-color:rgba(91,141,184,.4)}
+.rep-cell.has-reps .rep-num{color:var(--blue-dark)}
 
-/* ── Celebration ── */
-.burst { position: fixed; pointer-events: none; z-index: 999; font-size: 26px; animation: burst .7s cubic-bezier(.2,.9,.4,1) forwards; white-space: nowrap; }
-@keyframes burst { 0% { opacity: 1; transform: scale(.5) translateY(0); } 60% { opacity: 1; transform: scale(1.2) translateY(-40px); } 100% { opacity: 0; transform: scale(1) translateY(-70px); } }
-.confetti-piece { position: fixed; pointer-events: none; z-index: 998; width: 8px; height: 8px; border-radius: 2px; animation: confettiFall .9s cubic-bezier(.2,.8,.3,1) forwards; }
-@keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(80px) rotate(360deg) scale(.3); } }
+/* ── Pegadas chips ── */
+.peg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 14px 14px}
+.peg-chip{background:var(--green-light);border:1.5px solid rgba(74,124,89,.25);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.peg-num{font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--green-dim)}
+.peg-name{font-size:9px;font-weight:700;color:var(--green);text-align:center;line-height:1.1}
 
 /* ── Totals ── */
-.totals { margin: 4px 16px 16px; background: var(--green-light); border: 1.5px solid rgba(74,124,89,.25); border-radius: 18px; padding: 16px 20px; display: flex; align-items: center; justify-content: center; }
-.tot-item { text-align: center; }
-.tot-num { font-family: var(--font-display); font-size: 40px; color: var(--green-dim); line-height: 1; }
-.tot-num.red { color: var(--red); }
-.tot-lbl { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-top: 4px; }
+.totals{background:var(--green-light);border:1.5px solid rgba(74,124,89,.25);border-radius:18px;padding:14px 20px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.tot-num{font-family:var(--font-display);font-size:36px;color:var(--red);line-height:1}
+.tot-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-top:4px;text-align:center}
 
-/* ── Completed section ── */
-.completed-wrap { margin: 0 16px 24px; }
-.completed-toggle { width: 100%; background: var(--green-light); border: 1.5px solid rgba(74,124,89,.3); border-radius: 14px; padding: 14px 16px; font-family: var(--font-body); font-size: 15px; font-weight: 800; color: var(--green-dim); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .2s; }
-.completed-toggle:active { background: #d4eddd; }
-.completed-count { background: var(--green); color: #fff; border-radius: 20px; padding: 2px 10px; font-size: 13px; }
-.completed-arrow { margin-left: auto; font-size: 12px; transition: transform .25s; }
-.completed-toggle.open .completed-arrow { transform: rotate(180deg); }
-.completed-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 0 0; }
-.completed-item { background: #fff; border: 1.5px solid var(--gray-200); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.completed-flag { font-size: 24px; line-height: 1; flex-shrink: 0; }
-.completed-info { flex: 1; min-width: 0; }
-.completed-code { font-family: var(--font-display); font-size: 17px; color: var(--green-dim); line-height: 1; }
-.completed-page { font-size: 11px; font-weight: 700; color: var(--gray); margin-top: 2px; }
+/* ── Completed ── */
+.completed-wrap{margin-bottom:24px}
+.completed-toggle{width:100%;background:var(--green-light);border:1.5px solid rgba(74,124,89,.3);border-radius:14px;padding:13px 16px;font-family:var(--font-body);font-size:14px;font-weight:800;color:var(--green-dim);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .2s}
+.completed-count{background:var(--green);color:#fff;border-radius:20px;padding:1px 9px;font-size:12px}
+.completed-arrow{margin-left:auto;font-size:12px;transition:transform .25s}
+.completed-toggle.open .completed-arrow{transform:rotate(180deg)}
+.completed-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0 0}
+.completed-item{background:#fff;border:1.5px solid var(--gray-200);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.completed-flag{font-size:22px;line-height:1;flex-shrink:0}
+.completed-code{font-family:var(--font-display);font-size:16px;color:var(--green-dim);line-height:1}
+.completed-page{font-size:10px;font-weight:700;color:var(--gray);margin-top:2px}
+
+/* ── QR Panel ── */
+.qr-panel{background:#fff;border-radius:18px;border:1.5px solid var(--gray-200);box-shadow:0 1px 4px rgba(0,0,0,.04);overflow:hidden;margin-bottom:12px}
+.qr-panel-head{background:var(--purple-light);padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid rgba(124,92,191,.15)}
+.qr-panel-ico{font-size:28px}
+.qr-panel-title{font-family:var(--font-display);font-size:20px;color:var(--purple)}
+.qr-panel-sub{font-size:12px;font-weight:700;color:var(--gray);margin-top:2px}
+.qr-body{padding:16px}
+.qr-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.qr-btn{border:none;border-radius:14px;padding:14px 10px;font-family:var(--font-body);font-size:13px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.qr-btn:active{transform:scale(.95)}
+.qr-btn .btn-ico{font-size:28px}
+.qr-btn.show{background:var(--purple-light);color:var(--purple)}
+.qr-btn.scan{background:var(--blue-light);color:var(--blue-dark)}
+.qr-display{background:var(--gray-light);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr-display canvas{border-radius:8px;background:#fff;padding:8px}
+.qr-caption{font-size:12px;font-weight:700;color:var(--gray);text-align:center;line-height:1.4}
+.qr-display.hidden{display:none}
+
+/* ── Match result ── */
+.match-result{border-radius:14px;overflow:hidden;border:1.5px solid var(--gray-200)}
+.match-header{background:var(--purple);color:#fff;padding:12px 14px;font-family:var(--font-display);font-size:18px}
+.match-section{padding:12px 14px}
+.match-section+.match-section{border-top:1.5px solid var(--gray-200)}
+.match-label{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.match-give .match-label{color:var(--green-dim)}
+.match-get  .match-label{color:var(--blue-dark)}
+.match-chips{display:flex;flex-wrap:wrap;gap:5px}
+.match-chip{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800}
+.match-give .match-chip{background:var(--green-light);color:var(--green-dim)}
+.match-get  .match-chip{background:var(--blue-light);color:var(--blue-dark)}
+.match-empty{font-size:12px;color:var(--gray);font-weight:700}
+.match-result.hidden{display:none}
+
+/* ── Celebration ── */
+.burst{position:fixed;pointer-events:none;z-index:999;font-size:26px;animation:burst .7s cubic-bezier(.2,.9,.4,1) forwards;white-space:nowrap}
+@keyframes burst{0%{opacity:1;transform:scale(.5) translateY(0)}60%{opacity:1;transform:scale(1.2) translateY(-40px)}100%{opacity:0;transform:scale(1) translateY(-70px)}}
+.confetti-piece{position:fixed;pointer-events:none;z-index:998;width:8px;height:8px;border-radius:2px;animation:confettiFall .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(80px) rotate(360deg) scale(.3)}}
 
 /* ── Sheet ── */
-.sheet-bg { position: fixed; inset: 0; background: rgba(45,55,72,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; opacity: 0; transition: opacity .25s; }
-.sheet-bg.open { display: flex; opacity: 1; }
-.sheet { background: #f7f9f7; border-radius: 24px 24px 0 0; padding: 8px 20px calc(var(--safe-bot) + 20px); width: 100%; max-width: 520px; transform: translateY(100%); transition: transform .32s cubic-bezier(.3,1,.4,1); max-height: 80vh; overflow-y: auto; }
-.sheet-bg.open .sheet { transform: translateY(0); }
-.sheet-grip { width: 36px; height: 4px; background: var(--gray-200); border-radius: 4px; margin: 8px auto 18px; }
-.sheet-title { font-family: var(--font-display); font-size: 26px; margin-bottom: 4px; color: var(--dark); }
-.sheet-sub { font-size: 13px; font-weight: 700; color: var(--gray); margin-bottom: 20px; }
-.sheet-opt { background: #fff; border: 1.5px solid var(--gray-200); border-radius: 16px; padding: 14px 16px; width: 100%; text-align: left; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: background .15s, transform .15s; font-family: var(--font-body); color: var(--dark); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
-.sheet-opt:active { transform: scale(.97); background: var(--blue-light); }
-.sheet-opt .opt-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--gray-light); border: 1.5px solid var(--gray-200); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-.sheet-opt .opt-name { font-size: 15px; font-weight: 800; }
-.sheet-opt .opt-desc { font-size: 12px; font-weight: 600; color: var(--gray); margin-top: 2px; }
-.sheet-opt.danger .opt-name { color: var(--red); }
-.sheet-cancel { background: transparent; border: 1.5px solid var(--gray-200); border-radius: 16px; padding: 14px; width: 100%; margin-top: 6px; font-family: var(--font-body); font-size: 15px; font-weight: 800; color: var(--gray); cursor: pointer; }
-.sheet-div { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin: 14px 2px 12px; display: flex; align-items: center; gap: 8px; }
-.sheet-div::after { content: ''; flex: 1; height: 1.5px; background: var(--gray-200); }
-
-/* ── Share bar ── */
-.share-btn-big { background: var(--blue); color: #fff; border: none; border-radius: 50px; padding: 14px 32px; font-family: var(--font-body); font-size: 16px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(91,141,184,.4); transition: transform .15s cubic-bezier(.3,1.6,.5,1); }
-.share-btn-big:active { transform: scale(.95); }
+.sheet-bg{position:fixed;inset:0;background:rgba(45,55,72,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:100;opacity:0;transition:opacity .25s}
+.sheet-bg.open{display:flex;opacity:1}
+.sheet{background:var(--bg);border-radius:24px 24px 0 0;padding:8px 20px calc(var(--safe-bot)+20px);width:100%;max-width:520px;transform:translateY(100%);transition:transform .32s cubic-bezier(.3,1,.4,1);max-height:85vh;overflow-y:auto}
+.sheet-bg.open .sheet{transform:translateY(0)}
+.sheet-grip{width:36px;height:4px;background:var(--gray-200);border-radius:4px;margin:8px auto 18px}
+.sheet-title{font-family:var(--font-display);font-size:24px;margin-bottom:4px;color:var(--dark)}
+.sheet-sub{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:20px}
+.sheet-opt{background:#fff;border:1.5px solid var(--gray-200);border-radius:16px;padding:14px 16px;width:100%;text-align:left;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .15s,transform .15s;font-family:var(--font-body);color:var(--dark);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.sheet-opt:active{transform:scale(.97);background:var(--blue-light)}
+.sheet-opt .opt-ico{width:40px;height:40px;border-radius:12px;background:var(--gray-light);border:1.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sheet-opt .opt-name{font-size:14px;font-weight:800}
+.sheet-opt .opt-desc{font-size:11px;font-weight:600;color:var(--gray);margin-top:2px}
+.sheet-opt.danger .opt-name{color:var(--red)}
+.sheet-cancel{background:transparent;border:1.5px solid var(--gray-200);border-radius:16px;padding:14px;width:100%;margin-top:6px;font-family:var(--font-body);font-size:14px;font-weight:800;color:var(--gray);cursor:pointer}
+.sheet-div{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin:14px 2px 12px;display:flex;align-items:center;gap:8px}
+.sheet-div::after{content:'';flex:1;height:1.5px;background:var(--gray-200)}
 
 /* ── Toast ── */
-.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--dark); color: #fff; padding: 12px 22px; border-radius: 50px; font-family: var(--font-body); font-size: 14px; font-weight: 800; z-index: 200; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; white-space: nowrap; }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--dark);color:#fff;padding:12px 22px;border-radius:50px;font-family:var(--font-body);font-size:13px;font-weight:800;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ── Utility ── */
-.hidden { display: none !important; }
-
-/* ── Utility ── */
-.hidden { display: none !important; }
+/* ── Page content sections ── */
+.page{padding:16px 16px 0}
+.page.hidden{display:none!important}
+.hidden{display:none!important}
 </style>
-<!-- ═══════════════════════════════════════════ FIN SKIN ═══════ -->
-
+<!-- ═══════════════════════════════════════════════ FIN SKIN ═══ -->
 </head>
 
-
-<!-- ═══════════════════════════════════════════════════════════════
-     SECCIÓN 5 · HTML SHELL
-     Solo estructura y IDs. Sin estilos inline. Sin lógica.
-     IDs usados por el render: #teamsContainer, #specialPanel,
-     #cntFaltan, #cntTengo, #totFaltan, #totTengo,
-     #search, #shareSheet, #toast
-     ═══════════════════════════════════════════════════════════════ -->
 <body>
 
+<!-- ═══ SECCIÓN 5 · HTML SHELL ═══════════════════════════════════
+     IDs fijos: #teamsContainer, #repContainer, #pegContainer,
+     #specialPanel, #cntFaltan, #totFaltan, #tabFaltan, #tabRep,
+     #tabPeg, #tabQr, #search, #shareSheet, #toast, #qrCanvas,
+     #matchResult                                                  -->
+
+<!-- HEADER -->
 <div class="header">
   <div class="header-top">
-    <div class="title-block">
+    <div>
       <div class="title-eyebrow">⚽ FIFA WORLD CUP 2026</div>
       <div class="title-name">MATU AGUILA</div>
     </div>
     <button class="share-btn-mini" id="shareBtn">📤 Compartir</button>
   </div>
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tabFaltan">
+      📋 Faltan <span class="tab-badge" id="badgeFaltan">0</span>
+    </button>
+    <button class="tab" id="tabRep">
+      🔁 Repetidas <span class="tab-badge" id="badgeRep">0</span>
+    </button>
+    <button class="tab" id="tabPeg">
+      ✅ Pegadas <span class="tab-badge" id="badgePeg">0</span>
+    </button>
+    <button class="tab" id="tabQr">📲 Match</button>
+  </div>
+</div>
+
+<!-- ════ PAGE: FALTAN ════ -->
+<div class="page" id="pageFaltan">
+  <div style="height:14px"></div>
   <div class="chalkboard">
     <div class="chalk-label">Me faltan</div>
-    <div class="chalk-num" id="cntFaltan">123</div>
+    <div class="chalk-num" id="cntFaltan">0</div>
     <div class="chalk-sub">figuritas</div>
   </div>
-</div>
-
-<div id="specialPanel" class="special-panel"></div>
-
-<div class="search-wrap">
-  <span class="search-ico">🔍</span>
-  <input type="text" class="search" id="search" placeholder="Buscar selección..." autocomplete="off" autocorrect="off" autocapitalize="off">
-</div>
-
-<div class="section-lbl">Selecciones · Figuritas que faltan</div>
-
-<div class="list" id="teamsContainer"></div>
-
-<div class="totals">
-  <div class="tot-item">
-    <div class="tot-num red" id="totFaltan">123</div>
-    <div class="tot-lbl">figuritas que faltan</div>
+  <div id="specialPanel" class="special-panel"></div>
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input type="text" class="search" id="search" placeholder="Buscar selección..." autocomplete="off" autocorrect="off" autocapitalize="off">
+  </div>
+  <div class="section-lbl">Selecciones · Figuritas que faltan</div>
+  <div id="teamsContainer"></div>
+  <div class="totals">
+    <div>
+      <div class="tot-num" id="totFaltan">0</div>
+      <div class="tot-lbl">Me faltan</div>
+    </div>
+  </div>
+  <div class="completed-wrap">
+    <button class="completed-toggle" id="completedToggle">
+      <span>✅ Países completos</span>
+      <span class="completed-count">9</span>
+      <span class="completed-arrow">▼</span>
+    </button>
+    <div class="completed-list hidden" id="completedList"></div>
   </div>
 </div>
 
-<div class="completed-wrap">
-  <button class="completed-toggle" id="completedToggle">
-    <span>✅ Países completos</span>
-    <span class="completed-count">9</span>
-    <span class="completed-arrow">▼</span>
-  </button>
-  <div class="completed-list hidden" id="completedList"></div>
+<!-- ════ PAGE: REPETIDAS ════ -->
+<div class="page hidden" id="pageRep">
+  <div style="height:14px"></div>
+  <div class="section-lbl">Figuritas repetidas · Tocá + para sumar</div>
+  <div id="repContainer"></div>
 </div>
 
+<!-- ════ PAGE: PEGADAS ════ -->
+<div class="page hidden" id="pagePeg">
+  <div style="height:14px"></div>
+  <div class="section-lbl">Figuritas pegadas · Todo lo que ya está en el álbum</div>
+  <div id="pegContainer"></div>
+</div>
+
+<!-- ════ PAGE: QR MATCH ════ -->
+<div class="page hidden" id="pageQr">
+  <div style="height:14px"></div>
+
+  <div class="qr-panel">
+    <div class="qr-panel-head">
+      <span class="qr-panel-ico">📲</span>
+      <div>
+        <div class="qr-panel-title">Match en la plaza</div>
+        <div class="qr-panel-sub">Mostrá tu QR o escaneá el de tu amigo</div>
+      </div>
+    </div>
+    <div class="qr-body">
+      <div class="qr-btns">
+        <button class="qr-btn show" id="btnShowQr">
+          <span class="btn-ico">🪪</span>
+          <span>Mi QR</span>
+        </button>
+        <button class="qr-btn scan" id="btnScanQr">
+          <span class="btn-ico">📷</span>
+          <span>Escanear amigo</span>
+        </button>
+      </div>
+
+      <!-- Mi QR display -->
+      <div class="qr-display hidden" id="myQrDisplay">
+        <canvas id="qrCanvas"></canvas>
+        <div class="qr-caption">Mostrá este QR a tu amigo para que lo escanee.<br>Tiene tus <strong>Faltan</strong> y tus <strong>Repetidas</strong>.</div>
+      </div>
+
+      <!-- Scanner (input file fallback) -->
+      <div class="qr-display hidden" id="scanDisplay">
+        <div class="qr-caption" style="color:var(--blue-dark);font-size:14px">📷 Apuntá la cámara al QR de tu amigo</div>
+        <video id="qrVideo" style="width:100%;max-width:280px;border-radius:12px;background:#000" playsinline></video>
+        <button class="qr-btn show" id="btnStopScan" style="width:100%;margin-top:4px">⏹ Cancelar escaneo</button>
+      </div>
+
+      <!-- Match result -->
+      <div class="match-result hidden" id="matchResult">
+        <div class="match-header">🤝 ¡Match encontrado!</div>
+        <div class="match-section match-give">
+          <div class="match-label">⬆️ Vos le das (tus repetidas que él necesita)</div>
+          <div class="match-chips" id="matchGive"></div>
+        </div>
+        <div class="match-section match-get">
+          <div class="match-label">⬇️ Él te da (sus repetidas que vos necesitás)</div>
+          <div class="match-chips" id="matchGet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE SHEET -->
 <div class="sheet-bg" id="shareSheet">
   <div class="sheet">
     <div class="sheet-grip"></div>
@@ -278,42 +356,35 @@ body { padding-bottom: calc(var(--safe-bot) + 24px); }
     <div class="sheet-sub">Mandá tu lista y juntá las que te faltan</div>
     <button class="sheet-opt" id="optWhatsapp">
       <span class="opt-ico">💬</span>
-      <span class="opt-body"><div class="opt-name">WhatsApp</div><div class="opt-desc">Mensaje listo para enviar</div></span>
+      <span><div class="opt-name">WhatsApp</div><div class="opt-desc">Mensaje listo para enviar</div></span>
     </button>
     <button class="sheet-opt" id="optShare">
       <span class="opt-ico">📤</span>
-      <span class="opt-body"><div class="opt-name">Más opciones</div><div class="opt-desc">Mensajes, Mail, Notas...</div></span>
+      <span><div class="opt-name">Más opciones</div><div class="opt-desc">Mensajes, Mail, Notas...</div></span>
     </button>
     <button class="sheet-opt" id="optCopy">
       <span class="opt-ico">📋</span>
-      <span class="opt-body"><div class="opt-name">Copiar texto</div><div class="opt-desc">Al portapapeles</div></span>
+      <span><div class="opt-name">Copiar texto</div><div class="opt-desc">Al portapapeles</div></span>
     </button>
     <div class="sheet-div">Más</div>
     <button class="sheet-opt danger" id="optReset">
       <span class="opt-ico">🔄</span>
-      <span class="opt-body"><div class="opt-name">Reiniciar</div><div class="opt-desc">Borrar el progreso</div></span>
+      <span><div class="opt-name">Reiniciar todo</div><div class="opt-desc">Borrar progreso, repetidas y match</div></span>
     </button>
     <button class="sheet-cancel" id="optCancel">Cerrar</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<!-- ════════════════════════════════════ FIN HTML SHELL ════════ -->
 
+<!-- QR library (sin internet: incrustada como módulo ES) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- jsQR para decodificar QR desde cámara -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
 
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   SECCIÓN 1 · DATA
-   Editar SOLO cuando cambia la lista de faltantes de Matu.
-   Formato de cada equipo:
-     code:    string   — código 3 letras del álbum
-     name:    string   — nombre completo en español
-     flag:    string   — emoji de bandera
-     page:    number   — número de página en el álbum físico
-     missing: number[] — figuritas que le faltan (1-20)
-     players: object   — {numero: 'Nombre jugador'} ('' si no se sabe)
-                          N°1 siempre = escudo, N°13 = foto de equipo
-   ═══════════════════════════════════════════════════════════════ */
+/* ═══ SECCIÓN 1 · DATA ════════════════════════════════════════════
+   Editar SOLO cuando cambia la lista de faltantes.              */
 const teamsData = [
   { name:'Corea del Sur',   code:'KOR', page:12,  flag:'🇰🇷', missing:[8,12,14,20],       players:{8:'Tae-seok Lee',12:'Kang-in Lee',14:'Seung-ho Paik',20:'Hyeon-Gyu Oh'} },
   { name:'República Checa', code:'CZE', page:14,  flag:'🇨🇿', missing:[4,5,12,18],         players:{4:'Ladislav Krejci',5:'Vladimir Coufal',12:'Tomas Soucek',18:'Vaclav Cerny'} },
@@ -331,7 +402,7 @@ const teamsData = [
   { name:'Curazao',         code:'CUW', page:42,  flag:'🇨🇼', missing:[9,14,20],           players:{9:'Livano Comenencia',14:'Tahith Chong',20:'Sontje Hansen'} },
   { name:'Costa de Marfil', code:'CIV', page:44,  flag:'🇨🇮', missing:[4,18,20],           players:{4:'Wilfried Singo',18:'Yan Diomande',20:'Oumar Diakite'} },
   { name:'Ecuador',         code:'ECU', page:46,  flag:'🇪🇨', missing:[3,4,8,18],          players:{3:'Gonzalo Valle',4:'Piero Hincapié',8:'Joel Ordóñez',18:'Alan Minda'} },
-  { name:'Países Bajos',    code:'NED', page:48,  flag:'🇳🇱', missing:[7,10],            players:{7:'Nathan Aké',10:'Tijjani Reijnders'} },
+  { name:'Países Bajos',    code:'NED', page:48,  flag:'🇳🇱', missing:[7,10],             players:{7:'Nathan Aké',10:'Tijjani Reijnders'} },
   { name:'Suecia',          code:'SWE', page:52,  flag:'🇸🇪', missing:[5,12,17],           players:{5:'Emil Holm',12:'Mattias Svanberg',17:'Dejan Kulusevski'} },
   { name:'Túnez',           code:'TUN', page:54,  flag:'🇹🇳', missing:[7,15,19],           players:{7:'Ali Abdi',15:'Elias Achouri',19:'Sayfallah Ltaief'} },
   { name:'Bélgica',         code:'BEL', page:58,  flag:'🇧🇪', missing:[3,18],              players:{3:'Arthur Theate',18:'Leandro Trossard'} },
@@ -357,297 +428,455 @@ const teamsData = [
   { name:'Copa del Mundo',  code:'FWC', page:0,   flag:'🏆',  missing:[1,11,12],           players:{1:'Emblema',11:'',12:''} },
 ];
 
-// — Países completos (sin faltantes) — solo para referencia de página
 const completedTeams = [
-  { name:'México',      code:'MEX', flag:'🇲🇽', page:8  },
-  { name:'Sudáfrica',   code:'RSA', flag:'🇿🇦', page:10 },
-  { name:'Qatar',       code:'QAT', flag:'🇶🇦', page:20 },
-  { name:'Suiza',       code:'SUI', flag:'🇨🇭', page:22 },
-  { name:'Japón',       code:'JPN', flag:'🇯🇵', page:50 },
-  { name:'España',      code:'ESP', flag:'🇪🇸', page:66 },
-  { name:'Francia',     code:'FRA', flag:'🇫🇷', page:74 },
-  { name:'Argentina',   code:'ARG', flag:'🇦🇷', page:82 },
-  { name:'Portugal',    code:'POR', flag:'🇵🇹', page:90 },
+  { name:'México',    code:'MEX', flag:'🇲🇽', page:8  },
+  { name:'Sudáfrica', code:'RSA', flag:'🇿🇦', page:10 },
+  { name:'Qatar',     code:'QAT', flag:'🇶🇦', page:20 },
+  { name:'Suiza',     code:'SUI', flag:'🇨🇭', page:22 },
+  { name:'Japón',     code:'JPN', flag:'🇯🇵', page:50 },
+  { name:'España',    code:'ESP', flag:'🇪🇸', page:66 },
+  { name:'Francia',   code:'FRA', flag:'🇫🇷', page:74 },
+  { name:'Argentina', code:'ARG', flag:'🇦🇷', page:82 },
+  { name:'Portugal',  code:'POR', flag:'🇵🇹', page:90 },
 ];
-/* ════════════════════════════════════════════ FIN DATA ═══════ */
+/* ════════════════════════════════════════ FIN DATA ═══════════ */
 
 
-/* ═══════════════════════════════════════════════════════════════
-   SECCIÓN 2 · LÓGICA
-   Storage, State, Events, Share.
-   No depende del skin. No manipula clases CSS directamente
-   (delega al render). No tocar salvo cambio de funcionalidad.
-   ═══════════════════════════════════════════════════════════════ */
+/* ═══ SECCIÓN 2 · LÓGICA ══════════════════════════════════════ */
 
-// — Storage —
-const STORAGE_KEY = 'figuritas_matu_v7';
-let gotSet = new Set();
+const STORAGE_KEY = 'figuritas_matu_v8';
+let gotSet  = new Set();   // faltan conseguidas (tachadas)
+let repMap  = {};          // { 'KOR:8': 2, ... } — cuántas repetidas
+
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ got: [...gotSet] })); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ got:[...gotSet], rep:repMap })); } catch(e) {}
 }
 function load() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) { const d = JSON.parse(raw); gotSet = new Set(d.got || []); }
+    const r = localStorage.getItem(STORAGE_KEY);
+    if (r) { const d=JSON.parse(r); gotSet=new Set(d.got||[]); repMap=d.rep||{}; }
   } catch(e) {}
 }
 
-// — State helpers —
-function keyFor(team, num)    { return team.name + ':' + num; }
-function remainingFor(team)   { return team.missing.filter(n => !gotSet.has(keyFor(team, n))); }
-const TOTAL_INICIAL = teamsData.reduce((a, t) => a + t.missing.length, 0);
-function currentMissing()     { return TOTAL_INICIAL - gotSet.size; }
+function keyFor(team, num) { return team.code+':'+num; }
+function remainingFor(team){ return team.missing.filter(n => !gotSet.has(keyFor(team,n))); }
+const TOTAL_MISSING = teamsData.reduce((a,t)=>a+t.missing.length,0);
+function currentMissing(){ return TOTAL_MISSING - gotSet.size; }
 
-// — Event: tap on a sticker —
-function handleTap(team, num, cell) {
-  const k = keyFor(team, num);
-  const wasGot = gotSet.has(k);
-  if (wasGot) { gotSet.delete(k); }
-  else        { gotSet.add(k); celebrate(cell); }
-  refreshCell(cell, team, num);
-  updateTeamBadge(team);
-  save();
-  updateStats();
-  buildSpecialPanel();
-  applyFilter();
+// Pegadas = todos los números del equipo menos los que faltan
+function pegadasFor(team) {
+  const all = Array.from({length:20},(_,i)=>i+1);
+  return all.filter(n => !team.missing.includes(n));
 }
 
-// — Share —
-function buildShareText() {
-  let txt = '⚽ Estas son las que me faltan para terminar mi álbum:\n\n';
-  teamsData.forEach(team => {
-    const r = remainingFor(team);
-    if (r.length > 0) txt += `${team.flag} *${team.code}*: ${r.join(', ')}\n`;
+// Repetidas totales (suma de todos los valores en repMap)
+function totalReps() { return Object.values(repMap).reduce((a,v)=>a+v,0); }
+
+// Encode/decode para QR
+function encodeMyData() {
+  const faltan = {};
+  teamsData.forEach(t => {
+    const r = remainingFor(t);
+    if (r.length) faltan[t.code] = r;
   });
-  txt += '\n¿Tenés alguna? ¡Juntemos el álbum! 🙌';
-  return txt;
+  const rep = {};
+  Object.entries(repMap).forEach(([k,v]) => { if(v>0) rep[k]=v; });
+  return JSON.stringify({ v:1, faltan, rep });
 }
 
-// — Toast —
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000);
-}
-async function copyToClipboard(text, msg) {
-  try { await navigator.clipboard.writeText(text); showToast(msg || '✓ Copiado'); }
-  catch(e) {
-    const ta = document.createElement('textarea'); ta.value = text;
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast(msg || '✓ Copiado'); } catch(e2) {}
-    document.body.removeChild(ta);
-  }
+function computeMatch(friendData) {
+  // Lo que yo tengo repetido y al amigo le falta
+  const give = [];
+  Object.entries(repMap).forEach(([key, cnt]) => {
+    if (cnt <= 0) return;
+    const [code, numStr] = key.split(':');
+    const num = parseInt(numStr);
+    if (friendData.faltan[code] && friendData.faltan[code].includes(num)) {
+      give.push({ code, num });
+    }
+  });
+  // Lo que el amigo tiene repetido y a mí me falta
+  const get = [];
+  Object.entries(friendData.rep||{}).forEach(([key, cnt]) => {
+    if (cnt <= 0) return;
+    const [code, numStr] = key.split(':');
+    const num = parseInt(numStr);
+    const team = teamsData.find(t => t.code===code);
+    if (team && remainingFor(team).includes(num)) {
+      get.push({ code, num });
+    }
+  });
+  return { give, get };
 }
 /* ══════════════════════════════════════ FIN LÓGICA ══════════ */
 
 
-/* ═══════════════════════════════════════════════════════════════
-   SECCIÓN 3 · RENDER
-   Sabe qué CLASES poner en cada elemento, pero no las define
-   (eso es el skin). Si el skin cambia las clases del contrato,
-   actualizar los strings de className acá.
-   ═══════════════════════════════════════════════════════════════ */
+/* ═══ SECCIÓN 3 · RENDER ══════════════════════════════════════ */
 
-// — Celebration (visual only, skin puede cambiar colores) —
-const BURST_EMOJIS = ['🎉','⭐','🔥','💥','✨','🎊','👏','🏅'];
-const CONFETTI_COLORS = ['#4a7c59','#c8973a','#5b8db8','#c0604a','#7a8591','#3a5c45'];
+// Celebration
+const BURSTS=['🎉','⭐','🔥','💥','✨','🎊','👏','🏅'];
+const CONFETTI=['#4a7c59','#c8973a','#5b8db8','#c0604a','#7a8591','#3a5c45'];
 function celebrate(cell) {
-  const rect = cell.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const el = document.createElement('div');
-  el.className = 'burst';
-  el.textContent = BURST_EMOJIS[Math.floor(Math.random() * BURST_EMOJIS.length)];
-  el.style.cssText = `left:${cx-20}px;top:${cy-10}px`;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 800);
-  for (let i = 0; i < 8; i++) {
-    const p = document.createElement('div');
-    p.className = 'confetti-piece';
-    p.style.cssText = `background:${CONFETTI_COLORS[i%6]};left:${cx+(-30+Math.random()*60)}px;top:${cy}px;animation-delay:${Math.random()*.15}s;animation-duration:${.6+Math.random()*.4}s`;
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1100);
-  }
+  const r=cell.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const el=document.createElement('div'); el.className='burst';
+  el.textContent=BURSTS[Math.floor(Math.random()*BURSTS.length)];
+  el.style.cssText=`left:${cx-20}px;top:${cy-10}px`; document.body.appendChild(el);
+  setTimeout(()=>el.remove(),800);
+  for(let i=0;i<8;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.cssText=`background:${CONFETTI[i%6]};left:${cx+(-30+Math.random()*60)}px;top:${cy}px;animation-delay:${Math.random()*.15}s;animation-duration:${.6+Math.random()*.4}s`;document.body.appendChild(p);setTimeout(()=>p.remove(),1100);}
 }
 
-// — Special panel (escudos / fotos) —
-function buildSpecialPanel() {
-  const shields = [], squads = [];
-  teamsData.forEach(team => {
-    if (team.missing.includes(1)  && !gotSet.has(keyFor(team, 1)))  shields.push(team.code);
-    if (team.missing.includes(13) && !gotSet.has(keyFor(team, 13))) squads.push(team.code);
-  });
-  const chips = arr => arr.length
-    ? arr.map(c => `<span class="sbox-chip">${c}</span>`).join('')
-    : '<span class="sbox-none">¡Todos! 🎉</span>';
-  document.getElementById('specialPanel').innerHTML = `
-    <div class="sbox">
-      <div class="sbox-head"><span>🛡️</span> Escudos <span class="sbox-count">${shields.length}</span></div>
-      <div class="sbox-chips">${chips(shields)}</div>
-    </div>
-    <div class="sbox">
-      <div class="sbox-head"><span>📸</span> Equipos <span class="sbox-count">${squads.length}</span></div>
-      <div class="sbox-chips">${chips(squads)}</div>
-    </div>`;
-}
-
-// — Stats —
+// ── Stats ──
 function updateStats() {
   const faltan = currentMissing();
-  ['cntFaltan','totFaltan'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const old = parseInt(el.textContent) || 0;
-    el.textContent = faltan;
-    if (old !== faltan) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  ['cntFaltan','totFaltan'].forEach(id=>{
+    const el=document.getElementById(id); if(!el)return;
+    const old=parseInt(el.textContent)||0; el.textContent=faltan;
+    if(old!==faltan){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+  });
+  document.getElementById('badgeFaltan').textContent = faltan;
+  document.getElementById('badgeRep').textContent    = totalReps();
+  const pegCount = teamsData.reduce((a,t)=>a+pegadasFor(t).length,0)
+                 + completedTeams.reduce((a,t)=>a+20,0);
+  document.getElementById('badgePeg').textContent = pegCount;
+}
+
+// ── Special panel ──
+function buildSpecialPanel() {
+  const shields=[], squads=[];
+  teamsData.forEach(t=>{
+    if(t.missing.includes(1)  && !gotSet.has(keyFor(t,1)))  shields.push(t.code);
+    if(t.missing.includes(13) && !gotSet.has(keyFor(t,13))) squads.push(t.code);
+  });
+  const chips=arr=>arr.length ? arr.map(c=>`<span class="sbox-chip">${c}</span>`).join('') : '<span class="sbox-none">¡Todos! 🎉</span>';
+  document.getElementById('specialPanel').innerHTML=`
+    <div class="sbox"><div class="sbox-head"><span>🛡️</span> Escudos <span class="sbox-count">${shields.length}</span></div><div class="sbox-chips">${chips(shields)}</div></div>
+    <div class="sbox"><div class="sbox-head"><span>📸</span> Equipos <span class="sbox-count">${squads.length}</span></div><div class="sbox-chips">${chips(squads)}</div></div>`;
+}
+
+// ── Faltan ──
+let searchTerm='';
+function buildFaltan() {
+  const container=document.getElementById('teamsContainer');
+  container.innerHTML='';
+  teamsData.forEach((team,idx)=>{
+    const rem=remainingFor(team);
+    const card=document.createElement('div');
+    card.className='team'+(rem.length===0?' done':'');
+    card.dataset.team=team.name.toLowerCase(); card.dataset.code=team.code.toLowerCase();
+    card.style.animationDelay=(Math.min(idx,15)*.03)+'s';
+    const startOpen=idx<5;
+    card.innerHTML=`<div class="team-head">
+      <span class="team-flag">${team.flag}</span>
+      <span class="team-info">
+        <span class="team-code">${team.code} <span class="team-badge-inline">${rem.length||'✓'}</span></span>
+        <span class="team-country">${team.name}${team.page?`<span class="team-page">pág. ${team.page}</span>`:''}</span>
+      </span>
+      <button class="team-toggle${startOpen?' open':''}" aria-label="abrir/cerrar">▼</button>
+    </div>`;
+    const cas=document.createElement('div'); cas.className='casilleros';
+    if(!startOpen) cas.style.display='none';
+    team.missing.forEach(num=>cas.appendChild(makeFaltaCell(team,num)));
+    card.appendChild(cas);
+    const btn=card.querySelector('.team-toggle'), head=card.querySelector('.team-head');
+    const toggle=()=>{const o=btn.classList.toggle('open');cas.style.display=o?'':'none';};
+    btn.addEventListener('click',e=>{e.stopPropagation();toggle();}); head.addEventListener('click',toggle);
+    container.appendChild(card);
+  });
+  applyFilter();
+}
+
+function makeFaltaCell(team,num) {
+  const cell=document.createElement('div'); cell.className='casillero'; cell.dataset.num=num;
+  let label='';
+  if(num===1){cell.classList.add('special','shield');label=team.code==='FWC'?'Copa':'Escudo';}
+  else if(num===13){cell.classList.add('special','squad');label='Foto de equipo';}
+  else if(team.players&&team.players[num]) label=team.players[num];
+  const prefix=num===1?'🛡️ ':num===13?'📸 ':'';
+  cell.innerHTML=`<span class="cas-num">${num}</span>`+(label?`<span class="cas-name">${prefix}${label}</span>`:'');
+  refreshFaltaCell(cell,team,num);
+  cell.addEventListener('click',()=>handleFaltaTap(team,num,cell));
+  return cell;
+}
+function refreshFaltaCell(cell,team,num){ cell.classList.toggle('got',gotSet.has(keyFor(team,num))); }
+function handleFaltaTap(team,num,cell) {
+  const k=keyFor(team,num), was=gotSet.has(k);
+  if(was) gotSet.delete(k); else { gotSet.add(k); celebrate(cell); }
+  refreshFaltaCell(cell,team,num);
+  const card=cell.closest('.team'), rem=remainingFor(team);
+  if(card){ card.querySelector('.team-badge-inline').textContent=rem.length||'✓'; if(rem.length===0)card.classList.add('done');else card.classList.remove('done'); }
+  save(); updateStats(); buildSpecialPanel(); applyFilter();
+}
+function applyFilter() {
+  document.querySelectorAll('#teamsContainer .team').forEach(card=>{
+    const m=!searchTerm||card.dataset.team.includes(searchTerm)||card.dataset.code.includes(searchTerm);
+    card.classList.toggle('hidden',!m);
   });
 }
 
-// — Single cell —
-function makeCell(team, num) {
-  const cell = document.createElement('div');
-  cell.className = 'casillero';
-  cell.dataset.num = num;
-  let label = '';
-  if (num === 1)  { cell.classList.add('special','shield'); label = team.code === 'FWC' ? 'Copa' : 'Escudo'; }
-  else if (num === 13) { cell.classList.add('special','squad');  label = 'Foto de equipo'; }
-  else if (team.players && team.players[num]) label = team.players[num];
-  const prefix = num === 1 ? '🛡️ ' : num === 13 ? '📸 ' : '';
-  cell.innerHTML = `<span class="cas-num">${num}</span>` + (label ? `<span class="cas-name">${prefix}${label}</span>` : '');
-  refreshCell(cell, team, num);
-  cell.addEventListener('click', () => handleTap(team, num, cell));
+// ── Repetidas ──
+function buildRepetidas() {
+  const container=document.getElementById('repContainer'); container.innerHTML='';
+  teamsData.forEach((team,idx)=>{
+    if(team.missing.length===0) return;
+    const card=document.createElement('div'); card.className='team';
+    card.style.animationDelay=(Math.min(idx,15)*.03)+'s';
+    const startOpen=false;
+    card.innerHTML=`<div class="team-head">
+      <span class="team-flag">${team.flag}</span>
+      <span class="team-info">
+        <span class="team-code">${team.code} <span class="team-badge-inline" id="repBadge-${team.code}">0</span></span>
+        <span class="team-country">${team.name}</span>
+      </span>
+      <button class="team-toggle" aria-label="abrir/cerrar">▼</button>
+    </div>`;
+    const grid=document.createElement('div'); grid.className='rep-grid';
+    grid.style.display='none';
+    team.missing.forEach(num=>grid.appendChild(makeRepCell(team,num)));
+    card.appendChild(grid);
+    const btn=card.querySelector('.team-toggle'), head=card.querySelector('.team-head');
+    const toggle=()=>{const o=btn.classList.toggle('open');grid.style.display=o?'':'none';};
+    btn.addEventListener('click',e=>{e.stopPropagation();toggle();}); head.addEventListener('click',toggle);
+    container.appendChild(card);
+    updateRepBadge(team);
+  });
+}
+
+function makeRepCell(team,num) {
+  const key=keyFor(team,num);
+  let label='';
+  if(num===1) label=team.code==='FWC'?'Copa':'Escudo';
+  else if(num===13) label='Foto';
+  else if(team.players&&team.players[num]) label=team.players[num].split(' ').pop()||'';
+  const cell=document.createElement('div'); cell.className='rep-cell';
+  const cnt=repMap[key]||0; if(cnt>0) cell.classList.add('has-reps');
+  cell.innerHTML=`<span class="rep-num">${num}</span><span class="rep-name">${label}</span>
+    <div class="rep-controls">
+      <button class="rep-btn minus" data-key="${key}" data-team="${team.code}">−</button>
+      <span class="rep-count" id="rc-${key}">${cnt}</span>
+      <button class="rep-btn plus" data-key="${key}" data-team="${team.code}">+</button>
+    </div>`;
+  cell.querySelector('.rep-btn.plus').addEventListener('click',e=>{e.stopPropagation();changeRep(key,team,cell,1);});
+  cell.querySelector('.rep-btn.minus').addEventListener('click',e=>{e.stopPropagation();changeRep(key,team,cell,-1);});
   return cell;
 }
 
-function refreshCell(cell, team, num) {
-  cell.classList.toggle('got', gotSet.has(keyFor(team, num)));
+function changeRep(key,team,cell,delta) {
+  repMap[key]=(repMap[key]||0)+delta;
+  if(repMap[key]<0) repMap[key]=0;
+  if(repMap[key]===0) delete repMap[key];
+  const cnt=repMap[key]||0;
+  const countEl=document.getElementById('rc-'+key); if(countEl) countEl.textContent=cnt;
+  cell.classList.toggle('has-reps',cnt>0);
+  updateRepBadge(team); updateStats(); save();
 }
 
-// — Team badge update (without full rebuild) —
-function updateTeamBadge(team) {
-  const key = team.name.toLowerCase();
-  const card = document.querySelector(`.team[data-team="${key}"]`);
-  if (!card) return;
-  const rem = remainingFor(team);
-  const badge = card.querySelector('.team-badge-inline');
-  if (badge) badge.textContent = rem.length === 0 ? '✓' : rem.length;
-  if (rem.length === 0) card.classList.add('done'); else card.classList.remove('done');
+function updateRepBadge(team) {
+  const badge=document.getElementById('repBadge-'+team.code); if(!badge)return;
+  const total=team.missing.reduce((a,n)=>a+(repMap[keyFor(team,n)]||0),0);
+  badge.textContent=total; badge.style.background=total>0?'var(--blue)':'';
 }
 
-// — Full list build —
-function build() {
-  const container = document.getElementById('teamsContainer');
-  container.innerHTML = '';
-  teamsData.forEach((team, idx) => {
-    const card = document.createElement('div');
-    card.className = 'team';
-    card.dataset.team = team.name.toLowerCase();
-    card.dataset.code = team.code.toLowerCase();
-    card.style.animationDelay = (Math.min(idx, 15) * 0.03) + 's';
-    const rem = remainingFor(team);
-    if (rem.length === 0) card.classList.add('done');
+// ── Pegadas ──
+function buildPegadas() {
+  const container=document.getElementById('pegContainer'); container.innerHTML='';
 
-    const startOpen = idx < 5;
-    card.innerHTML = `
-      <div class="team-head">
-        <span class="team-flag">${team.flag}</span>
-        <span class="team-info">
-          <span class="team-code">${team.code} <span class="team-badge-inline">${rem.length === 0 ? '✓' : rem.length}</span></span>
-          <span class="team-country">${team.name}${team.page ? `<span class="team-page">pág. ${team.page}</span>` : ''}</span>
-        </span>
-        <button class="team-toggle${startOpen ? ' open' : ''}" aria-label="abrir/cerrar">▼</button>
-      </div>`;
-
-    const cas = document.createElement('div');
-    cas.className = 'casilleros';
-    if (!startOpen) cas.style.display = 'none';
-    team.missing.forEach(num => cas.appendChild(makeCell(team, num)));
-    card.appendChild(cas);
-
-    // toggle open/close
-    const btn = card.querySelector('.team-toggle');
-    const head = card.querySelector('.team-head');
-    const toggle = () => {
-      const open = btn.classList.toggle('open');
-      cas.style.display = open ? '' : 'none';
-    };
-    btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
-    head.addEventListener('click', toggle);
-
+  // Equipos con faltantes parciales: mostrar las que ya están pegadas (no están en missing)
+  teamsData.forEach((team,idx)=>{
+    const pegs=pegadasFor(team); if(!pegs.length) return;
+    const card=document.createElement('div'); card.className='team done';
+    card.style.animationDelay=(Math.min(idx,15)*.025)+'s';
+    card.innerHTML=`<div class="team-head" style="padding-bottom:12px">
+      <span class="team-flag">${team.flag}</span>
+      <span class="team-info">
+        <span class="team-code">${team.code} <span class="team-badge-inline" style="background:var(--green)">${pegs.length}</span></span>
+        <span class="team-country">${team.name}${team.page?`<span class="team-page">pág. ${team.page}</span>`:''}</span>
+      </span>
+    </div>
+    <div class="peg-grid">${pegs.map(n=>{
+      let label='';
+      if(n===1) label=team.code==='FWC'?'Copa':'Escudo';
+      else if(n===13) label='Equipo';
+      else if(team.players&&team.players[n]) label=team.players[n].split(' ').pop()||'';
+      return `<div class="peg-chip"><span class="peg-num">${n}</span><span class="peg-name">${label}</span></div>`;
+    }).join('')}</div>`;
     container.appendChild(card);
   });
+
+  // Equipos completos
+  if(completedTeams.length) {
+    const lbl=document.createElement('div'); lbl.className='section-lbl'; lbl.style.marginTop='16px';
+    lbl.innerHTML='Países completos ✅ <span style="flex:1;height:1.5px;background:var(--gray-200);border-radius:2px;display:block;margin-left:8px"></span>';
+    container.appendChild(lbl);
+    completedTeams.forEach(t=>{
+      const card=document.createElement('div'); card.className='completed-item'; card.style.marginBottom='6px';
+      card.innerHTML=`<span class="completed-flag">${t.flag}</span><span><div class="completed-code">${t.code} — ${t.name}</div><div class="completed-page">${t.page?'pág. '+t.page:'especiales'} · 20 figus pegadas</div></span>`;
+      container.appendChild(card);
+    });
+  }
 }
 
-// — Filter —
-let searchTerm = '';
-function applyFilter() {
-  document.querySelectorAll('.team').forEach(card => {
-    const match = !searchTerm
-      || card.dataset.team.includes(searchTerm)
-      || card.dataset.code.includes(searchTerm);
-    card.classList.toggle('hidden', !match);
-  });
+// ── Completed in Faltan tab ──
+function buildCompletedList() {
+  const list=document.getElementById('completedList'); if(!list)return;
+  list.innerHTML=completedTeams.map(t=>`
+    <div class="completed-item">
+      <span class="completed-flag">${t.flag}</span>
+      <span><div class="completed-code">${t.code}</div><div class="completed-page">${t.name}${t.page?` · pág. ${t.page}`:''}</div></span>
+    </div>`).join('');
+}
+
+// ── QR ──
+let qrInstance=null, scanStream=null, scanAnimFrame=null;
+
+function buildMyQr() {
+  const display=document.getElementById('myQrDisplay');
+  document.getElementById('scanDisplay').classList.add('hidden');
+  document.getElementById('matchResult').classList.add('hidden');
+  display.classList.remove('hidden');
+  const canvas=document.getElementById('qrCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  const data=encodeMyData();
+  if(qrInstance) { try{qrInstance.clear();}catch(e){} }
+  const wrap=document.createElement('div');
+  qrInstance=new QRCode(wrap,{text:data,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+  setTimeout(()=>{
+    const img=wrap.querySelector('img')||wrap.querySelector('canvas');
+    if(img){
+      const ctx=canvas.getContext('2d'); canvas.width=220; canvas.height=220;
+      if(img.tagName==='IMG'){const i=new Image();i.onload=()=>ctx.drawImage(i,0,0);i.src=img.src;}
+      else ctx.drawImage(img,0,0);
+    }
+  },200);
+}
+
+function startScan() {
+  document.getElementById('myQrDisplay').classList.add('hidden');
+  document.getElementById('matchResult').classList.add('hidden');
+  const display=document.getElementById('scanDisplay'); display.classList.remove('hidden');
+  const video=document.getElementById('qrVideo');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+    .then(stream=>{
+      scanStream=stream; video.srcObject=stream; video.play();
+      const tick=()=>{
+        if(video.readyState===video.HAVE_ENOUGH_DATA){
+          const c=document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight;
+          c.getContext('2d').drawImage(video,0,0);
+          const img=c.getContext('2d').getImageData(0,0,c.width,c.height);
+          const code=jsQR(img.data,img.width,img.height);
+          if(code){ stopScan(); processQr(code.data); return; }
+        }
+        scanAnimFrame=requestAnimationFrame(tick);
+      };
+      scanAnimFrame=requestAnimationFrame(tick);
+    })
+    .catch(()=>{ showToast('No se pudo acceder a la cámara'); stopScan(); });
+}
+
+function stopScan() {
+  if(scanAnimFrame) cancelAnimationFrame(scanAnimFrame);
+  if(scanStream) { scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; }
+  document.getElementById('scanDisplay').classList.add('hidden');
+}
+
+function processQr(raw) {
+  try {
+    const data=JSON.parse(raw);
+    if(!data.v||!data.faltan) { showToast('QR no reconocido'); return; }
+    const {give,get}=computeMatch(data);
+    const res=document.getElementById('matchResult'); res.classList.remove('hidden');
+    const giveEl=document.getElementById('matchGive');
+    const getEl=document.getElementById('matchGet');
+    giveEl.innerHTML=give.length ? give.map(x=>`<span class="match-chip">${x.code} ${x.num}</span>`).join('') : '<span class="match-empty">Ninguna en común 😔</span>';
+    getEl.innerHTML=get.length  ? get.map(x=>`<span class="match-chip">${x.code} ${x.num}</span>`).join('') : '<span class="match-empty">Ninguna en común 😔</span>';
+    showToast('¡Match calculado! 🤝');
+  } catch(e) { showToast('QR no válido'); }
+}
+
+// ── Share text ──
+function buildShareText() {
+  let txt='⚽ Estas son las que me faltan:\n\n';
+  teamsData.forEach(t=>{ const r=remainingFor(t); if(r.length) txt+=`${t.flag} *${t.code}*: ${r.join(', ')}\n`; });
+  const reps=[]; Object.entries(repMap).forEach(([k,v])=>{ if(v>0) reps.push(`${k.replace(':','#')}×${v}`); });
+  if(reps.length) txt+=`\n🔁 *Repetidas*: ${reps.join(', ')}`;
+  txt+='\n\n¿Tenés alguna? ¡Juntemos el álbum! 🙌';
+  return txt;
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2000);
+}
+async function copyToClipboard(text,msg) {
+  try{await navigator.clipboard.writeText(text);showToast(msg||'✓ Copiado');}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast(msg||'✓ Copiado');}catch(e2){}document.body.removeChild(ta);}
 }
 /* ══════════════════════════════════════ FIN RENDER ══════════ */
 
 
-/* ── Wiring: conectar HTML con lógica ── */
-document.getElementById('search').addEventListener('input', e => {
-  searchTerm = e.target.value.toLowerCase().trim(); applyFilter();
+/* ── TABS ── */
+let activeTab='faltan';
+function switchTab(tab) {
+  activeTab=tab;
+  ['faltan','rep','peg','qr'].forEach(t=>{
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active',t===tab);
+    document.getElementById('page'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden',t!==tab);
+  });
+  if(tab==='rep')  buildRepetidas();
+  if(tab==='peg')  buildPegadas();
+  window.scrollTo(0,0);
+}
+// Fix tab IDs (Faltan→faltan, Rep→rep, Peg→peg, Qr→qr)
+document.getElementById('tabFaltan').addEventListener('click',()=>switchTab('faltan'));
+document.getElementById('tabRep').addEventListener('click',()=>switchTab('rep'));
+document.getElementById('tabPeg').addEventListener('click',()=>switchTab('peg'));
+document.getElementById('tabQr').addEventListener('click',()=>switchTab('qr'));
+
+/* ── Search ── */
+document.getElementById('search').addEventListener('input',e=>{ searchTerm=e.target.value.toLowerCase().trim(); applyFilter(); });
+
+/* ── QR buttons ── */
+document.getElementById('btnShowQr').addEventListener('click',buildMyQr);
+document.getElementById('btnScanQr').addEventListener('click',startScan);
+document.getElementById('btnStopScan').addEventListener('click',stopScan);
+
+/* ── Completed toggle ── */
+document.getElementById('completedToggle').addEventListener('click',()=>{
+  const btn=document.getElementById('completedToggle'), list=document.getElementById('completedList');
+  btn.classList.toggle('open'); list.classList.toggle('hidden');
 });
 
-const sheet = document.getElementById('shareSheet');
-const openSheet  = () => sheet.classList.add('open');
-const closeSheet = () => sheet.classList.remove('open');
-document.getElementById('shareBtn').addEventListener('click', openSheet);
-document.getElementById('optCancel').addEventListener('click', closeSheet);
-sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
-
-document.getElementById('optWhatsapp').addEventListener('click', async () => {
-  const text = buildShareText(); closeSheet();
-  try { await navigator.clipboard.writeText(text); } catch(e) {}
-  window.location.href = 'whatsapp://send?text=' + encodeURIComponent(text);
+/* ── Share sheet ── */
+const sheet=document.getElementById('shareSheet');
+const openSheet=()=>sheet.classList.add('open'), closeSheet=()=>sheet.classList.remove('open');
+document.getElementById('shareBtn').addEventListener('click',openSheet);
+document.getElementById('optCancel').addEventListener('click',closeSheet);
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet();});
+document.getElementById('optWhatsapp').addEventListener('click',async()=>{
+  const text=buildShareText(); closeSheet();
+  try{await navigator.clipboard.writeText(text);}catch(e){}
+  window.location.href='whatsapp://send?text='+encodeURIComponent(text);
 });
-document.getElementById('optShare').addEventListener('click', async () => {
-  const text = buildShareText(); closeSheet();
-  if (navigator.share) { try { await navigator.share({ text }); return; } catch(err) { if (err.name === 'AbortError') return; } }
-  copyToClipboard(text, '✓ Copiado');
+document.getElementById('optShare').addEventListener('click',async()=>{
+  const text=buildShareText(); closeSheet();
+  if(navigator.share){try{await navigator.share({text});return;}catch(err){if(err.name==='AbortError')return;}}
+  copyToClipboard(text,'✓ Copiado');
 });
-document.getElementById('optCopy').addEventListener('click', () => {
-  copyToClipboard(buildShareText(), '✓ Texto copiado'); closeSheet();
-});
-document.getElementById('optReset').addEventListener('click', () => {
-  if (confirm('¿Reiniciar el progreso? Se borra todo lo marcado.')) {
-    gotSet.clear(); save(); build(); buildSpecialPanel(); updateStats();
+document.getElementById('optCopy').addEventListener('click',()=>{ copyToClipboard(buildShareText(),'✓ Texto copiado'); closeSheet(); });
+document.getElementById('optReset').addEventListener('click',()=>{
+  if(confirm('¿Reiniciar todo? Se borra el progreso, las repetidas y el match.')){
+    gotSet.clear(); repMap={}; save();
+    buildFaltan(); buildSpecialPanel(); updateStats();
     showToast('¡Reiniciado!'); closeSheet();
   }
 });
 
-// — Completed teams render —
-function buildCompletedList() {
-  const list = document.getElementById('completedList');
-  if (!list) return;
-  list.innerHTML = completedTeams.map(t => `
-    <div class="completed-item">
-      <span class="completed-flag">${t.flag}</span>
-      <span class="completed-info">
-        <span class="completed-code">${t.code}</span>
-        <span class="completed-page">${t.name}${t.page ? ` · pág. ${t.page}` : ''}</span>
-      </span>
-    </div>`).join('');
-}
-
-// — Init —
-load(); build(); buildSpecialPanel(); updateStats(); buildCompletedList();
-
-// Completed toggle
-const completedToggle = document.getElementById('completedToggle');
-const completedList   = document.getElementById('completedList');
-completedToggle.addEventListener('click', () => {
-  const open = completedToggle.classList.toggle('open');
-  completedList.classList.toggle('hidden', !open);
-});
+/* ── INIT ── */
+load();
+buildFaltan();
+buildSpecialPanel();
+buildCompletedList();
+updateStats();
 </script>
-
 </body>
 </html>
