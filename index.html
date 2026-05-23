@@ -19,201 +19,424 @@
      .cas-num, .cas-name, .rep-cell, .rep-count, .peg-chip, .qr-panel,
      .match-give, .match-get, .sheet, .toast                                     -->
 <style>
+/* ═══════════════════════════════════════════════════════
+   SKIN: CAMPO — Stadium scoreboard meets field notebook
+   Paleta única: verde cancha, chalk blanco, terra roja
+   ═══════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
 :root {
-  --green:       #4a7c59;  --green-light: #e8f5ee;  --green-dim: #3a6347;
-  --red:         #c0604a;  --red-light:   #fdf0ed;
-  --gold:        #c8973a;  --gold-light:  #fdf5e6;   --gold-dark: #8a6420;
-  --blue:        #5b8db8;  --blue-light:  #e8f1f8;   --blue-dark: #3a6a94;
-  --purple:      #7c5cbf;  --purple-light:#f0ebfa;
-  --gray:        #7a8591;  --gray-light:  #f4f5f6;   --gray-200:  #e2e5e8;
-  --dark:        #2d3748;  --bg:          #f7f9f7;
-  --font-display:'Anton', sans-serif;
-  --font-body:   'Nunito', sans-serif;
-  --font-mono:   'JetBrains Mono', monospace;
-  --font-chalk:  'Caveat', cursive;
+  /* Cancha */
+  --field:        #2d5a27;
+  --field-dark:   #1e3d1a;
+  --field-light:  #3a7232;
+  --field-line:   rgba(255,255,255,0.12);
+  /* Superficie */
+  --surface:      #f5f3ee;
+  --card:         #ffffff;
+  --card-border:  #e8e4dc;
+  /* Texto */
+  --ink:          #1c2520;
+  --ink-2:        #4a5548;
+  --ink-3:        #8a9088;
+  /* Acento rojo tierra */
+  --terra:        #b85c38;
+  --terra-light:  #fdf0ea;
+  --terra-border: rgba(184,92,56,.2);
+  /* Dorado */
+  --gold:         #c9912a;
+  --gold-light:   #fdf6e3;
+  --gold-border:  rgba(201,145,42,.25);
+  /* Azul pizarrón */
+  --slate:        #3a5a78;
+  --slate-light:  #eaf1f7;
+  --slate-border: rgba(58,90,120,.2);
+  /* Tipografías */
+  --f-display:   'Anton', sans-serif;
+  --f-body:      'DM Sans', sans-serif;
+  --f-chalk:     'Caveat', cursive;
+  --f-mono:      'JetBrains Mono', monospace;
+  /* Espacios */
+  --r:           16px;
+  --r-sm:        10px;
   --safe-top:    env(safe-area-inset-top, 0px);
   --safe-bot:    env(safe-area-inset-bottom, 0px);
 }
+
+/* ── Reset ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--dark);font-family:var(--font-body);-webkit-font-smoothing:antialiased;color-scheme:light only;overscroll-behavior-y:contain}
-body{padding-bottom:calc(var(--safe-bot)+24px)}
+html,body{background:var(--surface);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased;color-scheme:light only;overscroll-behavior-y:contain}
+body{padding-bottom:calc(var(--safe-bot)+32px)}
 
-/* ── Header ── */
-.header{background:var(--bg);padding:calc(var(--safe-top)+14px) 16px 0;border-bottom:1.5px solid var(--gray-200)}
-.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.title-eyebrow{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:3px}
-.title-name{font-family:var(--font-display);font-size:34px;line-height:1;color:var(--dark)}
-.share-btn-mini{background:var(--blue);color:#fff;border:none;border-radius:50px;padding:10px 16px;font-family:var(--font-body);font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(91,141,184,.3);transition:transform .15s;white-space:nowrap}
-.share-btn-mini:active{transform:scale(.93)}
+/* ════════════════ HEADER ════════════════ */
+/* ════════ HEADER — compacto, una sola franja ════════ */
+.header{
+  background:var(--field-dark);
+  padding:calc(var(--safe-top)+10px) 16px 0;
+}
 
-/* ── Tabs ── */
-.tabs{display:flex;gap:0;margin:0 -16px;border-top:1.5px solid var(--gray-200)}
-.tab{flex:1;background:transparent;border:none;border-bottom:3px solid transparent;padding:12px 4px 10px;font-family:var(--font-body);font-size:13px;font-weight:800;color:var(--gray);cursor:pointer;transition:color .2s,border-color .2s;display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:.3px}
-.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
-.tab-badge{font-size:10px;font-weight:900;background:var(--gray-200);color:var(--gray);border-radius:20px;padding:1px 7px;transition:background .2s,color .2s}
-.tab.active .tab-badge{background:var(--blue);color:#fff}
+/* Fila 1: eyebrow + compartir */
+.header-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;gap:8px;
+}
+.title-eyebrow{
+  font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,.4);
+}
+.share-btn-mini{
+  background:rgba(255,255,255,.1);
+  color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.15);
+  border-radius:50px;padding:7px 14px;
+  font-family:var(--f-body);font-size:12px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:5px;
+  white-space:nowrap;transition:all .2s;flex-shrink:0;
+}
+.share-btn-mini:active{background:rgba(255,255,255,.2);transform:scale(.95)}
 
-/* ── Pizarrón ── */
-.chalkboard{background:#3a5c45;border-radius:18px;padding:14px 20px 12px;text-align:center;position:relative;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.25),0 2px 0 #2a4433;border:3px solid #5a4a30;margin:0 0 12px}
-.chalkboard::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 30px,rgba(255,255,255,.025) 30px,rgba(255,255,255,.025) 31px);pointer-events:none}
-.chalk-label{font-family:var(--font-chalk);font-size:18px;color:rgba(255,255,255,.65);letter-spacing:1px;margin-bottom:2px}
-.chalk-num{font-family:var(--font-chalk);font-size:72px;font-weight:700;line-height:1;color:#fff;text-shadow:1px 1px 0 rgba(255,255,255,.12),0 0 24px rgba(255,255,255,.15);letter-spacing:-2px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.chalk-num.pop{animation:chalkPop .4s cubic-bezier(.3,1.7,.5,1)}
+/* Fila 2: dashboard compacto — TODO en una línea */
+.dash-strip{
+  display:flex;align-items:center;gap:10px;
+  padding:0 0 12px;
+}
+
+/* Bloque izq: nombre + número */
+.dash-left{flex:1;min-width:0}
+.title-name{
+  font-family:var(--f-display);font-size:28px;line-height:1;
+  color:#fff;letter-spacing:.3px;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chalk-row{
+  display:flex;align-items:baseline;gap:6px;margin-top:4px;
+}
+.chalk-label{
+  font-family:var(--f-chalk);font-size:12px;
+  color:rgba(255,255,255,.5);letter-spacing:.3px;
+  white-space:nowrap;
+}
+.chalk-num{
+  font-family:var(--f-chalk);font-size:48px;font-weight:700;line-height:1;
+  color:#fff;letter-spacing:-1px;
+  text-shadow:0 0 20px rgba(255,255,255,.2);
+  transition:transform .3s cubic-bezier(.3,1.6,.5,1);
+}
+.chalk-num.pop{animation:chalkPop .35s cubic-bezier(.3,1.7,.5,1)}
 @keyframes chalkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.chalk-sub{font-family:var(--font-chalk);font-size:15px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:2px}
+.chalk-sub{
+  font-family:var(--f-chalk);font-size:12px;
+  color:rgba(255,255,255,.35);
+  align-self:flex-end;padding-bottom:4px;
+}
 
-/* ── Special panel ── */
-.special-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.sbox{background:var(--gold-light);border:1.5px solid #e0c080;border-radius:14px;padding:10px 12px}
-.sbox-head{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold-dark)}
-.sbox-count{margin-left:auto;font-family:var(--font-display);font-size:18px;color:var(--gold-dark)}
-.sbox-chips{display:flex;flex-wrap:wrap;gap:4px}
-.sbox-chip{background:#fff;border:1.5px solid #d4a84a;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:800;color:var(--gold-dark)}
-.sbox-none{font-size:12px;color:var(--green);font-weight:800}
+/* Arco de progreso — compacto a la derecha */
+.progress-ring{
+  flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.ring-svg{width:52px;height:52px}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4.5}
+.ring-fill{
+  fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;
+  stroke-dasharray:119.4;stroke-dashoffset:119.4;
+  transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);
+  transform:rotate(-90deg);transform-origin:50% 50%;
+}
+.ring-pct{font-family:var(--f-display);font-size:13px;color:#fff;line-height:1;text-align:center}
+.ring-label{font-size:8px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);text-align:center}
 
-/* ── Search ── */
-.search-wrap{margin-bottom:12px;position:relative}
-.search{width:100%;background:#fff;border:1.5px solid var(--gray-200);border-radius:50px;padding:11px 16px 11px 40px;font-family:var(--font-body);font-size:15px;font-weight:700;color:var(--dark);-webkit-appearance:none;transition:border-color .2s}
-.search:focus{outline:none;border-color:var(--blue)}
-.search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+/* ── TABS — delgados y claros ── */
+.tabs{
+  display:flex;margin:0 -16px;
+  background:rgba(0,0,0,.2);
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.tab{
+  flex:1;background:transparent;border:none;
+  border-bottom:2.5px solid transparent;
+  padding:9px 2px 8px;
+  font-family:var(--f-body);font-size:11px;font-weight:700;
+  color:rgba(255,255,255,.4);cursor:pointer;
+  transition:color .18s,border-color .18s;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  letter-spacing:.2px;white-space:nowrap;
+}
+.tab.active{color:#fff;border-bottom-color:#fff}
+.tab-badge{
+  font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.5);
+  border-radius:20px;padding:0 6px;line-height:16px;
+  transition:all .18s;
+}
+.tab.active .tab-badge{background:#fff;color:var(--field-dark)}
+
+/* ════════════════ PAGE SHELL ════════════════ */
+.page{padding:16px 18px 0}
+.page.hidden{display:none!important}
+.hidden{display:none!important}
 
 /* ── Section label ── */
-.section-lbl{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--gray);display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.section-lbl::after{content:'';flex:1;height:1.5px;background:var(--gray-200);border-radius:2px}
+.section-lbl{
+  font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--ink-3);display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.section-lbl::after{content:'';flex:1;height:1px;background:var(--card-border)}
 
-/* ── Team cards ── */
-.team{background:#fff;border:1.5px solid var(--gray-200);border-radius:18px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);animation:cardIn .4s cubic-bezier(.2,.8,.3,1) backwards}
-@keyframes cardIn{from{opacity:0;transform:translateY(12px)}}
-.team.done{opacity:.4;border-color:var(--green);border-style:dashed}
-.team-head{padding:12px 14px 0;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
-.team-flag{font-size:28px;line-height:1;flex-shrink:0}
+/* ── Special boxes (Escudos / Equipos) ── */
+.special-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sbox{
+  background:var(--gold-light);border:1.5px solid var(--gold-border);
+  border-radius:12px;padding:11px 12px;
+}
+.sbox-head{
+  display:flex;align-items:center;gap:6px;margin-bottom:8px;
+  font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+}
+.sbox-count{margin-left:auto;font-family:var(--f-display);font-size:20px;color:var(--gold)}
+.sbox-chips{display:flex;flex-wrap:wrap;gap:4px}
+.sbox-chip{
+  background:#fff;border:1px solid var(--gold-border);border-radius:20px;
+  padding:2px 9px;font-size:11px;font-weight:700;color:var(--gold);
+}
+.sbox-none{font-size:12px;color:var(--field);font-weight:700}
+
+/* ── Buscador ── */
+.search-wrap{margin-bottom:14px;position:relative}
+.search{
+  width:100%;background:var(--card);border:1.5px solid var(--card-border);
+  border-radius:50px;padding:13px 18px 13px 44px;
+  font-family:var(--f-body);font-size:16px;font-weight:500;color:var(--ink);
+  -webkit-appearance:none;transition:border-color .2s;
+}
+.search:focus{outline:none;border-color:var(--slate)}
+.search::placeholder{color:var(--ink-3)}
+.search-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+
+/* ════════════════ TEAM CARDS ════════════════ */
+.team{
+  background:var(--card);border:1.5px solid var(--card-border);
+  border-radius:var(--r);margin-bottom:10px;overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.05);
+  animation:cardIn .4s cubic-bezier(.2,.8,.3,1) backwards;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}}
+.team.done{opacity:.38;border-color:rgba(45,90,39,.3);border-style:dashed}
+
+.team-head{
+  padding:14px 14px 0;display:flex;align-items:center;gap:12px;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+}
+.team-flag{font-size:30px;line-height:1;flex-shrink:0}
 .team-info{flex:1;min-width:0}
-.team-code{font-family:var(--font-display);font-size:22px;line-height:1;color:var(--dark);display:flex;align-items:center;gap:6px}
-.team-badge-inline{font-family:var(--font-body);font-size:11px;font-weight:900;background:var(--red);color:#fff;border-radius:20px;padding:1px 8px;transition:background .3s}
-.team.done .team-badge-inline{background:var(--green)}
-.team-country{font-size:11px;font-weight:700;color:var(--gray);margin-top:2px;display:flex;align-items:center;gap:6px}
-.team-page{font-size:10px;font-weight:800;background:var(--gold-light);color:var(--gold-dark);border:1.5px solid #e0c080;border-radius:20px;padding:1px 7px}
-.team-toggle{width:28px;height:28px;border-radius:50%;background:var(--gray-light);border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .25s;color:var(--gray)}
-.team-toggle.open{transform:rotate(180deg);background:var(--gold-light)}
+.team-code{
+  font-family:var(--f-display);font-size:24px;line-height:1;color:var(--ink);
+  display:flex;align-items:center;gap:8px;
+}
+.team-badge-inline{
+  font-family:var(--f-body);font-size:11px;font-weight:700;
+  background:var(--terra);color:#fff;
+  border-radius:20px;padding:2px 9px;
+  transition:background .3s;
+}
+.team.done .team-badge-inline{background:var(--field)}
+.team-country{
+  font-size:12px;font-weight:500;color:var(--ink-3);
+  margin-top:3px;display:flex;align-items:center;gap:6px;
+}
+.team-page{
+  font-size:10px;font-weight:700;
+  background:var(--gold-light);color:var(--gold);
+  border:1px solid var(--gold-border);border-radius:20px;padding:1px 8px;
+}
+.team-toggle{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--surface);border:1.5px solid var(--card-border);
+  cursor:pointer;font-size:12px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:all .22s;color:var(--ink-3);
+}
+.team-toggle.open{transform:rotate(180deg);background:var(--gold-light);border-color:var(--gold-border);color:var(--gold)}
 
-/* ── Faltan chips ── */
-.casilleros{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 14px}
-.casillero{background:var(--red-light);border:1.5px solid rgba(192,96,74,.2);border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s cubic-bezier(.3,1.6,.5,1),background .2s;min-height:44px;position:relative;overflow:hidden}
-.casillero:active{transform:scale(.93)}
-.cas-num{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--red);flex-shrink:0;min-width:20px;text-align:center}
-.cas-name{font-size:11px;font-weight:700;color:#a04535;line-height:1.2}
-.casillero.got{background:var(--green-light);border-color:rgba(74,124,89,.25)}
-.casillero.got .cas-num{color:var(--green-dim)}
-.casillero.got .cas-name{color:var(--green-dim);text-decoration:line-through}
-.casillero.got::after{content:'✓';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:900;color:var(--green)}
-.casillero.special{background:var(--gold-light);border:2px solid #e0c080}
-.casillero.special .cas-num{color:var(--gold-dark)}
-.casillero.special .cas-name{color:var(--gold-dark)}
-.casillero.special.got{background:var(--green-light);border-color:var(--green)}
+/* ── Chips de figuritas FALTAN ── */
+.casilleros{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px 14px 15px}
+.casillero{
+  background:var(--terra-light);border:1.5px solid var(--terra-border);
+  border-radius:var(--r-sm);padding:10px 11px;
+  display:flex;align-items:center;gap:8px;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+  transition:transform .15s cubic-bezier(.3,1.6,.5,1),background .2s;
+  min-height:48px;position:relative;overflow:hidden;
+}
+.casillero::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.5),transparent 60%);
+  pointer-events:none;
+}
+.casillero:active{transform:scale(.92)}
+.cas-num{font-family:var(--f-mono);font-size:16px;font-weight:700;color:var(--terra);flex-shrink:0;min-width:22px;text-align:center}
+.cas-name{font-size:12px;font-weight:600;color:var(--terra);line-height:1.25;opacity:.85}
+.casillero.got{background:var(--surface);border-color:rgba(45,90,39,.2)}
+.casillero.got .cas-num{color:var(--field)}
+.casillero.got .cas-name{color:var(--field);opacity:.7;text-decoration:line-through}
+.casillero.got::after{
+  content:'✓';position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  font-size:15px;font-weight:700;color:var(--field);
+}
+.casillero.special{background:var(--gold-light);border:2px solid var(--gold-border)}
+.casillero.special .cas-num,.casillero.special .cas-name{color:var(--gold)}
+.casillero.special.got{background:var(--surface);border-color:rgba(45,90,39,.2)}
+.casillero.special.got .cas-num,.casillero.special.got .cas-name{color:var(--field)}
 
-/* ── Repetidas chips ── */
-.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 14px}
-.rep-cell{background:#fff;border:1.5px solid var(--gray-200);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:6px;min-height:44px}
-.rep-num{font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--blue-dark);flex-shrink:0;min-width:20px;text-align:center}
-.rep-name{font-size:10px;font-weight:700;color:var(--gray);line-height:1.2;flex:1;min-width:0}
-.rep-controls{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.rep-btn{width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:transform .15s}
-.rep-btn.minus{background:var(--gray-light);color:var(--gray)}
-.rep-btn.minus:active{transform:scale(.85)}
-.rep-btn.plus{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(91,141,184,.4)}
-.rep-btn.plus:active{transform:scale(.85)}
-.rep-count{font-family:var(--font-display);font-size:18px;color:var(--blue-dark);min-width:18px;text-align:center}
-.rep-cell.has-reps{background:var(--blue-light);border-color:rgba(91,141,184,.4)}
-.rep-cell.has-reps .rep-num{color:var(--blue-dark)}
+/* ── Chips REPETIDAS ── */
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px 14px 15px}
+.rep-cell{
+  background:var(--card);border:1.5px solid var(--card-border);
+  border-radius:var(--r-sm);padding:9px 11px;
+  display:flex;align-items:center;gap:7px;min-height:48px;
+}
+.rep-num{font-family:var(--f-mono);font-size:15px;font-weight:700;color:var(--slate);flex-shrink:0;min-width:20px;text-align:center}
+.rep-name{font-size:11px;font-weight:600;color:var(--ink-3);line-height:1.2;flex:1;min-width:0}
+.rep-controls{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.rep-btn{
+  width:28px;height:28px;border-radius:50%;border:none;cursor:pointer;
+  font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  transition:transform .15s;line-height:1;
+}
+.rep-btn.minus{background:var(--surface);color:var(--ink-3);border:1.5px solid var(--card-border)}
+.rep-btn.minus:active{transform:scale(.82)}
+.rep-btn.plus{background:var(--slate);color:#fff;box-shadow:0 2px 8px rgba(58,90,120,.35)}
+.rep-btn.plus:active{transform:scale(.82)}
+.rep-count{font-family:var(--f-display);font-size:20px;color:var(--slate);min-width:20px;text-align:center}
+.rep-cell.has-reps{background:var(--slate-light);border-color:var(--slate-border)}
+.rep-cell.has-reps .rep-num{color:var(--slate)}
 
-/* ── Pegadas chips ── */
+/* ── Chips PEGADAS ── */
 .peg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 14px 14px}
-.peg-chip{background:var(--green-light);border:1.5px solid rgba(74,124,89,.25);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.peg-num{font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--green-dim)}
-.peg-name{font-size:9px;font-weight:700;color:var(--green);text-align:center;line-height:1.1}
+.peg-chip{
+  background:rgba(45,90,39,.07);border:1px solid rgba(45,90,39,.15);
+  border-radius:8px;padding:8px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.peg-num{font-family:var(--f-mono);font-size:14px;font-weight:700;color:var(--field)}
+.peg-name{font-size:9px;font-weight:600;color:var(--field-light);text-align:center;line-height:1.1}
 
-/* ── Totals ── */
-.totals{background:var(--green-light);border:1.5px solid rgba(74,124,89,.25);border-radius:18px;padding:14px 20px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.tot-num{font-family:var(--font-display);font-size:36px;color:var(--red);line-height:1}
-.tot-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-top:4px;text-align:center}
+/* ── Totals — MISMO pizarrón ── */
+.totals{
+  background:var(--field);border-radius:14px;
+  padding:16px 20px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(255,255,255,.08);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 4px 16px rgba(0,0,0,.15);
+  position:relative;overflow:hidden;
+}
+.totals::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 24px,var(--field-line) 24px,var(--field-line) 25px);
+  pointer-events:none;
+}
+.tot-num{font-family:var(--f-chalk);font-size:56px;font-weight:700;color:#fff;line-height:1;position:relative;text-shadow:0 0 30px rgba(255,255,255,.2),2px 2px 0 rgba(0,0,0,.2)}
+.tot-lbl{font-family:var(--f-chalk);font-size:16px;color:rgba(255,255,255,.5);margin-top:2px;text-align:center;position:relative}
 
-/* ── Completed ── */
-.completed-wrap{margin-bottom:24px}
-.completed-toggle{width:100%;background:var(--green-light);border:1.5px solid rgba(74,124,89,.3);border-radius:14px;padding:13px 16px;font-family:var(--font-body);font-size:14px;font-weight:800;color:var(--green-dim);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .2s}
-.completed-count{background:var(--green);color:#fff;border-radius:20px;padding:1px 9px;font-size:12px}
-.completed-arrow{margin-left:auto;font-size:12px;transition:transform .25s}
+/* ── Países completos — mismo card ── */
+.completed-wrap{margin-bottom:28px}
+.completed-toggle{
+  width:100%;background:var(--card);border:1.5px solid var(--card-border);
+  border-radius:var(--r);padding:15px 16px;
+  font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--ink);
+  cursor:pointer;display:flex;align-items:center;gap:10px;
+  transition:background .18s;
+  box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+.completed-toggle:active{background:var(--surface)}
+.completed-count{
+  background:var(--field);color:#fff;
+  border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;
+}
+.completed-arrow{margin-left:auto;font-size:12px;color:var(--ink-3);transition:transform .25s}
 .completed-toggle.open .completed-arrow{transform:rotate(180deg)}
-.completed-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0 0}
-.completed-item{background:#fff;border:1.5px solid var(--gray-200);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.completed-flag{font-size:22px;line-height:1;flex-shrink:0}
-.completed-code{font-family:var(--font-display);font-size:16px;color:var(--green-dim);line-height:1}
-.completed-page{font-size:10px;font-weight:700;color:var(--gray);margin-top:2px}
+.completed-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px 0 0}
+.completed-item{
+  background:var(--card);border:1.5px solid var(--card-border);
+  border-radius:12px;padding:11px 12px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 1px 4px rgba(0,0,0,.04);
+}
+.completed-flag{font-size:24px;line-height:1;flex-shrink:0}
+.completed-code{font-family:var(--f-display);font-size:17px;color:var(--field);line-height:1}
+.completed-page{font-size:11px;font-weight:500;color:var(--ink-3);margin-top:2px}
 
 /* ── QR Panel ── */
-.qr-panel{background:#fff;border-radius:18px;border:1.5px solid var(--gray-200);box-shadow:0 1px 4px rgba(0,0,0,.04);overflow:hidden;margin-bottom:12px}
-.qr-panel-head{background:var(--purple-light);padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid rgba(124,92,191,.15)}
+.qr-panel{background:var(--card);border-radius:var(--r);border:1.5px solid var(--card-border);box-shadow:0 2px 8px rgba(0,0,0,.05);overflow:hidden;margin-bottom:14px}
+.qr-panel-head{background:var(--field-dark);padding:16px 18px;display:flex;align-items:center;gap:12px}
 .qr-panel-ico{font-size:28px}
-.qr-panel-title{font-family:var(--font-display);font-size:20px;color:var(--purple)}
-.qr-panel-sub{font-size:12px;font-weight:700;color:var(--gray);margin-top:2px}
+.qr-panel-title{font-family:var(--f-display);font-size:22px;color:#fff;letter-spacing:.5px}
+.qr-panel-sub{font-size:12px;font-weight:500;color:rgba(255,255,255,.5);margin-top:2px}
 .qr-body{padding:16px}
 .qr-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.qr-btn{border:none;border-radius:14px;padding:14px 10px;font-family:var(--font-body);font-size:13px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.qr-btn{
+  border:none;border-radius:14px;padding:16px 10px;
+  font-family:var(--f-body);font-size:14px;font-weight:700;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;
+  transition:transform .15s;
+}
 .qr-btn:active{transform:scale(.95)}
-.qr-btn .btn-ico{font-size:28px}
-.qr-btn.show{background:var(--purple-light);color:var(--purple)}
-.qr-btn.scan{background:var(--blue-light);color:var(--blue-dark)}
-.qr-display{background:var(--gray-light);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr-btn .btn-ico{font-size:30px}
+.qr-btn.show{background:var(--field-dark);color:#fff}
+.qr-btn.scan{background:var(--slate-light);color:var(--slate)}
+.qr-display{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .qr-display canvas{border-radius:8px;background:#fff;padding:8px}
-.qr-caption{font-size:12px;font-weight:700;color:var(--gray);text-align:center;line-height:1.4}
+.qr-caption{font-size:13px;font-weight:500;color:var(--ink-3);text-align:center;line-height:1.5}
 .qr-display.hidden{display:none}
 
-/* ── Match result ── */
-.match-result{border-radius:14px;overflow:hidden;border:1.5px solid var(--gray-200)}
-.match-header{background:var(--purple);color:#fff;padding:12px 14px;font-family:var(--font-display);font-size:18px}
-.match-section{padding:12px 14px}
-.match-section+.match-section{border-top:1.5px solid var(--gray-200)}
-.match-label{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.match-give .match-label{color:var(--green-dim)}
-.match-get  .match-label{color:var(--blue-dark)}
+/* Match result */
+.match-result{border-radius:14px;overflow:hidden;border:1.5px solid var(--card-border);margin-top:14px}
+.match-header{background:var(--field-dark);color:#fff;padding:14px 16px;font-family:var(--f-display);font-size:20px;letter-spacing:.5px}
+.match-section{padding:14px 16px}
+.match-section+.match-section{border-top:1.5px solid var(--card-border)}
+.match-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.match-give .match-label{color:var(--field)}
+.match-get .match-label{color:var(--slate)}
 .match-chips{display:flex;flex-wrap:wrap;gap:5px}
-.match-chip{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800}
-.match-give .match-chip{background:var(--green-light);color:var(--green-dim)}
-.match-get  .match-chip{background:var(--blue-light);color:var(--blue-dark)}
-.match-empty{font-size:12px;color:var(--gray);font-weight:700}
+.match-chip{border-radius:20px;padding:4px 11px;font-size:12px;font-weight:700}
+.match-give .match-chip{background:rgba(45,90,39,.1);color:var(--field)}
+.match-get .match-chip{background:var(--slate-light);color:var(--slate)}
+.match-empty{font-size:13px;color:var(--ink-3);font-weight:500}
 .match-result.hidden{display:none}
 
 /* ── Celebration ── */
-.burst{position:fixed;pointer-events:none;z-index:999;font-size:26px;animation:burst .7s cubic-bezier(.2,.9,.4,1) forwards;white-space:nowrap}
-@keyframes burst{0%{opacity:1;transform:scale(.5) translateY(0)}60%{opacity:1;transform:scale(1.2) translateY(-40px)}100%{opacity:0;transform:scale(1) translateY(-70px)}}
+.burst{position:fixed;pointer-events:none;z-index:999;font-size:28px;animation:burst .7s cubic-bezier(.2,.9,.4,1) forwards;white-space:nowrap}
+@keyframes burst{0%{opacity:1;transform:scale(.4) translateY(0)}60%{opacity:1;transform:scale(1.3) translateY(-45px)}100%{opacity:0;transform:scale(1) translateY(-75px)}}
 .confetti-piece{position:fixed;pointer-events:none;z-index:998;width:8px;height:8px;border-radius:2px;animation:confettiFall .9s cubic-bezier(.2,.8,.3,1) forwards}
-@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(80px) rotate(360deg) scale(.3)}}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(90px) rotate(420deg) scale(.2)}}
 
-/* ── Sheet ── */
-.sheet-bg{position:fixed;inset:0;background:rgba(45,55,72,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:100;opacity:0;transition:opacity .25s}
+/* ── Bottom sheet ── */
+.sheet-bg{position:fixed;inset:0;background:rgba(28,37,32,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:100;opacity:0;transition:opacity .25s}
 .sheet-bg.open{display:flex;opacity:1}
-.sheet{background:var(--bg);border-radius:24px 24px 0 0;padding:8px 20px calc(var(--safe-bot)+20px);width:100%;max-width:520px;transform:translateY(100%);transition:transform .32s cubic-bezier(.3,1,.4,1);max-height:85vh;overflow-y:auto}
+.sheet{background:var(--surface);border-radius:24px 24px 0 0;padding:8px 20px calc(var(--safe-bot)+24px);width:100%;max-width:520px;transform:translateY(100%);transition:transform .32s cubic-bezier(.3,1,.4,1);max-height:85vh;overflow-y:auto}
 .sheet-bg.open .sheet{transform:translateY(0)}
-.sheet-grip{width:36px;height:4px;background:var(--gray-200);border-radius:4px;margin:8px auto 18px}
-.sheet-title{font-family:var(--font-display);font-size:24px;margin-bottom:4px;color:var(--dark)}
-.sheet-sub{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:20px}
-.sheet-opt{background:#fff;border:1.5px solid var(--gray-200);border-radius:16px;padding:14px 16px;width:100%;text-align:left;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .15s,transform .15s;font-family:var(--font-body);color:var(--dark);box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.sheet-opt:active{transform:scale(.97);background:var(--blue-light)}
-.sheet-opt .opt-ico{width:40px;height:40px;border-radius:12px;background:var(--gray-light);border:1.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.sheet-opt .opt-name{font-size:14px;font-weight:800}
-.sheet-opt .opt-desc{font-size:11px;font-weight:600;color:var(--gray);margin-top:2px}
-.sheet-opt.danger .opt-name{color:var(--red)}
-.sheet-cancel{background:transparent;border:1.5px solid var(--gray-200);border-radius:16px;padding:14px;width:100%;margin-top:6px;font-family:var(--font-body);font-size:14px;font-weight:800;color:var(--gray);cursor:pointer}
-.sheet-div{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin:14px 2px 12px;display:flex;align-items:center;gap:8px}
-.sheet-div::after{content:'';flex:1;height:1.5px;background:var(--gray-200)}
+.sheet-grip{width:40px;height:4px;background:var(--card-border);border-radius:4px;margin:8px auto 20px}
+.sheet-title{font-family:var(--f-display);font-size:26px;margin-bottom:4px;color:var(--ink);letter-spacing:.3px}
+.sheet-sub{font-size:13px;font-weight:500;color:var(--ink-3);margin-bottom:20px}
+.sheet-opt{
+  background:var(--card);border:1.5px solid var(--card-border);
+  border-radius:14px;padding:15px 16px;width:100%;text-align:left;margin-bottom:10px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  transition:background .15s,transform .15s;
+  font-family:var(--f-body);color:var(--ink);
+  box-shadow:0 1px 4px rgba(0,0,0,.04);
+}
+.sheet-opt:active{transform:scale(.97);background:var(--surface)}
+.sheet-opt .opt-ico{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1.5px solid var(--card-border);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.sheet-opt .opt-name{font-size:15px;font-weight:700}
+.sheet-opt .opt-desc{font-size:12px;font-weight:500;color:var(--ink-3);margin-top:2px}
+.sheet-opt.danger .opt-name{color:var(--terra)}
+.sheet-cancel{background:transparent;border:1.5px solid var(--card-border);border-radius:14px;padding:15px;width:100%;margin-top:6px;font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--ink-3);cursor:pointer}
+.sheet-div{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-3);margin:14px 2px 12px;display:flex;align-items:center;gap:8px}
+.sheet-div::after{content:'';flex:1;height:1px;background:var(--card-border)}
 
 /* ── Toast ── */
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--dark);color:#fff;padding:12px 22px;border-radius:50px;font-family:var(--font-body);font-size:13px;font-weight:800;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:50px;font-family:var(--f-body);font-size:14px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* ── Page content sections ── */
-.page{padding:16px 16px 0}
-.page.hidden{display:none!important}
-.hidden{display:none!important}
 </style>
 <!-- ═══════════════════════════════════════════════ FIN SKIN ═══ -->
 </head>
@@ -228,13 +451,32 @@ body{padding-bottom:calc(var(--safe-bot)+24px)}
 
 <!-- HEADER -->
 <div class="header">
+  <!-- Fila 1: eyebrow + compartir -->
   <div class="header-top">
-    <div>
-      <div class="title-eyebrow">⚽ FIFA WORLD CUP 2026</div>
-      <div class="title-name">MATU AGUILA</div>
-    </div>
+    <div class="title-eyebrow">⚽ FIFA WORLD CUP 2026</div>
     <button class="share-btn-mini" id="shareBtn">📤 Compartir</button>
   </div>
+
+  <!-- Fila 2: nombre + número + arco — todo en una línea -->
+  <div class="dash-strip">
+    <div class="dash-left">
+      <div class="title-name">MATU AGUILA</div>
+      <div class="chalk-row">
+        <div class="chalk-label">Me faltan</div>
+        <div class="chalk-num" id="cntFaltan">0</div>
+        <div class="chalk-sub">figuritas</div>
+      </div>
+    </div>
+    <div class="progress-ring">
+      <svg class="ring-svg" viewBox="0 0 46 46">
+        <circle class="ring-bg" cx="23" cy="23" r="19"/>
+        <circle class="ring-fill" id="ringFill" cx="23" cy="23" r="19"/>
+      </svg>
+      <div class="ring-pct" id="ringPct">0%</div>
+      <div class="ring-label">listo</div>
+    </div>
+  </div>
+
   <!-- TABS -->
   <div class="tabs">
     <button class="tab active" id="tabFaltan">
@@ -253,11 +495,6 @@ body{padding-bottom:calc(var(--safe-bot)+24px)}
 <!-- ════ PAGE: FALTAN ════ -->
 <div class="page" id="pageFaltan">
   <div style="height:14px"></div>
-  <div class="chalkboard">
-    <div class="chalk-label">Me faltan</div>
-    <div class="chalk-num" id="cntFaltan">0</div>
-    <div class="chalk-sub">figuritas</div>
-  </div>
   <div id="specialPanel" class="special-panel"></div>
   <div class="search-wrap">
     <span class="search-ico">🔍</span>
@@ -439,40 +676,93 @@ const completedTeams = [
   { name:'Argentina', code:'ARG', flag:'🇦🇷', page:82 },
   { name:'Portugal',  code:'POR', flag:'🇵🇹', page:90 },
 ];
-/* ════════════════════════════════════════ FIN DATA ═══════════ */
+// Para agregar un país completo: moverlo de teamsData a completedTeams.
+// Se precarga automáticamente con todos los números en gotSet.
 
 
 /* ═══ SECCIÓN 2 · LÓGICA ══════════════════════════════════════ */
 
-const STORAGE_KEY = 'figuritas_matu_v8';
-let gotSet  = new Set();   // faltan conseguidas (tachadas)
-let repMap  = {};          // { 'KOR:8': 2, ... } — cuántas repetidas
+/* ═══════════════════════════════════════════════════════════
+   LÓGICA v9 — Modelo universal
+   ─────────────────────────────────────────────────────────
+   gotSet  = figuritas que EL USUARIO TIENE (pegadas o en mano)
+   repMap  = cuántas repetidas tiene de cada una
+   Faltan  = todos los 20 de cada equipo MENOS gotSet
+   Pegadas = gotSet
+   Migración: las que NO estaban en initialMissing = ya las
+   tenía antes → se precargan en gotSet automáticamente
+   ══════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'figuritas_matu_v9';
+const ALL_NUMS    = Array.from({length:20}, (_, i) => i + 1); // [1..20]
+const TOTAL_STICKERS = (teamsData.length + completedTeams.length) * 20; // todos los equipos × 20
+
+let gotSet = new Set();  // claves 'CODE:num' de figuritas que TIENE
+let repMap = {};         // { 'CODE:num': cantidad_repetidas }
 
 function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ got:[...gotSet], rep:repMap })); } catch(e) {}
 }
+
 function load() {
   try {
-    const r = localStorage.getItem(STORAGE_KEY);
-    if (r) { const d=JSON.parse(r); gotSet=new Set(d.got||[]); repMap=d.rep||{}; }
-  } catch(e) {}
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      // v9 storage encontrado → cargar directo
+      const d = JSON.parse(raw);
+      gotSet = new Set(d.got || []);
+      repMap = d.rep || {};
+    } else {
+      // Primera vez o migración desde v8
+      migrate();
+    }
+  } catch(e) { migrate(); }
 }
 
-function keyFor(team, num) { return team.code+':'+num; }
-function remainingFor(team){ return team.missing.filter(n => !gotSet.has(keyFor(team,n))); }
-const TOTAL_MISSING = teamsData.reduce((a,t)=>a+t.missing.length,0);
-function currentMissing(){ return TOTAL_MISSING - gotSet.size; }
-
-// Pegadas = todos los números del equipo menos los que faltan
-function pegadasFor(team) {
-  const all = Array.from({length:20},(_,i)=>i+1);
-  return all.filter(n => !team.missing.includes(n));
+function migrate() {
+  // Las figuritas que NO estaban en initialMissing = Matu ya las tenía
+  // → precargar en gotSet como "tiene"
+  teamsData.forEach(team => {
+    const missing = team.missing || []; // initialMissing de Matu
+    ALL_NUMS.forEach(n => {
+      if (!missing.includes(n)) {
+        // No estaba en la lista de faltantes → ya la tenía
+        gotSet.add(keyFor(team, n));
+      }
+    });
+  });
+  // También precargar los países completos (todos los 20)
+  completedTeams.forEach(team => {
+    ALL_NUMS.forEach(n => gotSet.add(team.code + ':' + n));
+  });
+  save(); // guardar en v9
 }
 
-// Repetidas totales (suma de todos los valores en repMap)
-function totalReps() { return Object.values(repMap).reduce((a,v)=>a+v,0); }
+function keyFor(team, num) {
+  const code = typeof team === 'string' ? team : team.code;
+  return code + ':' + num;
+}
 
-// Encode/decode para QR
+// Faltan = los 20 del equipo que NO están en gotSet
+function remainingFor(team) {
+  return ALL_NUMS.filter(n => !gotSet.has(keyFor(team, n)));
+}
+
+// Tiene = los que SÍ están en gotSet para ese equipo
+function gotFor(team) {
+  return ALL_NUMS.filter(n => gotSet.has(keyFor(team, n)));
+}
+
+function currentMissing() {
+  // Total de figuritas que faltan = TOTAL - las que tiene
+  return TOTAL_STICKERS - gotSet.size;
+}
+
+function currentGot() { return gotSet.size; }
+
+// Repetidas totales
+function totalReps() { return Object.values(repMap).reduce((a,v) => a+v, 0); }
+
+// QR encode: faltan + repetidas
 function encodeMyData() {
   const faltan = {};
   teamsData.forEach(t => {
@@ -481,7 +771,7 @@ function encodeMyData() {
   });
   const rep = {};
   Object.entries(repMap).forEach(([k,v]) => { if(v>0) rep[k]=v; });
-  return JSON.stringify({ v:1, faltan, rep });
+  return JSON.stringify({ v:2, faltan, rep });
 }
 
 function computeMatch(friendData) {
@@ -491,9 +781,8 @@ function computeMatch(friendData) {
     if (cnt <= 0) return;
     const [code, numStr] = key.split(':');
     const num = parseInt(numStr);
-    if (friendData.faltan[code] && friendData.faltan[code].includes(num)) {
+    if (friendData.faltan[code] && friendData.faltan[code].includes(num))
       give.push({ code, num });
-    }
   });
   // Lo que el amigo tiene repetido y a mí me falta
   const get = [];
@@ -501,10 +790,9 @@ function computeMatch(friendData) {
     if (cnt <= 0) return;
     const [code, numStr] = key.split(':');
     const num = parseInt(numStr);
-    const team = teamsData.find(t => t.code===code);
-    if (team && remainingFor(team).includes(num)) {
+    const team = teamsData.find(t => t.code === code);
+    if (team && remainingFor(team).includes(num))
       get.push({ code, num });
-    }
   });
   return { give, get };
 }
@@ -528,24 +816,38 @@ function celebrate(cell) {
 // ── Stats ──
 function updateStats() {
   const faltan = currentMissing();
+  const tengo  = currentGot();
+  const pct    = Math.round((tengo / TOTAL_STICKERS) * 100);
+
+  // Pizarrón: faltan
   ['cntFaltan','totFaltan'].forEach(id=>{
     const el=document.getElementById(id); if(!el)return;
     const old=parseInt(el.textContent)||0; el.textContent=faltan;
     if(old!==faltan){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
   });
+
+  // Arco de progreso
+  const ring=document.getElementById('ringFill');
+  const pctEl=document.getElementById('ringPct');
+  if(ring){
+    const circ=119.4; // 2πr con r=19
+    ring.style.strokeDasharray=circ;
+    ring.style.strokeDashoffset = circ - (circ * pct / 100);
+  }
+  if(pctEl) pctEl.textContent = pct+'%';
+
+  // Badges de tabs
   document.getElementById('badgeFaltan').textContent = faltan;
   document.getElementById('badgeRep').textContent    = totalReps();
-  const pegCount = teamsData.reduce((a,t)=>a+pegadasFor(t).length,0)
-                 + completedTeams.reduce((a,t)=>a+20,0);
-  document.getElementById('badgePeg').textContent = pegCount;
+  document.getElementById('badgePeg').textContent    = tengo;
 }
 
 // ── Special panel ──
 function buildSpecialPanel() {
   const shields=[], squads=[];
   teamsData.forEach(t=>{
-    if(t.missing.includes(1)  && !gotSet.has(keyFor(t,1)))  shields.push(t.code);
-    if(t.missing.includes(13) && !gotSet.has(keyFor(t,13))) squads.push(t.code);
+    if(!gotSet.has(keyFor(t,1)))  shields.push(t.code);
+    if(!gotSet.has(keyFor(t,13))) squads.push(t.code);
   });
   const chips=arr=>arr.length ? arr.map(c=>`<span class="sbox-chip">${c}</span>`).join('') : '<span class="sbox-none">¡Todos! 🎉</span>';
   document.getElementById('specialPanel').innerHTML=`
@@ -575,7 +877,7 @@ function buildFaltan() {
     </div>`;
     const cas=document.createElement('div'); cas.className='casilleros';
     if(!startOpen) cas.style.display='none';
-    team.missing.forEach(num=>cas.appendChild(makeFaltaCell(team,num)));
+    remainingFor(team).forEach(num=>cas.appendChild(makeFaltaCell(team,num)));
     card.appendChild(cas);
     const btn=card.querySelector('.team-toggle'), head=card.querySelector('.team-head');
     const toggle=()=>{const o=btn.classList.toggle('open');cas.style.display=o?'':'none';};
@@ -599,11 +901,38 @@ function makeFaltaCell(team,num) {
 }
 function refreshFaltaCell(cell,team,num){ cell.classList.toggle('got',gotSet.has(keyFor(team,num))); }
 function handleFaltaTap(team,num,cell) {
-  const k=keyFor(team,num), was=gotSet.has(k);
-  if(was) gotSet.delete(k); else { gotSet.add(k); celebrate(cell); }
-  refreshFaltaCell(cell,team,num);
-  const card=cell.closest('.team'), rem=remainingFor(team);
-  if(card){ card.querySelector('.team-badge-inline').textContent=rem.length||'✓'; if(rem.length===0)card.classList.add('done');else card.classList.remove('done'); }
+  const k=keyFor(team,num), had=gotSet.has(k);
+  if(had){
+    // La quita → vuelve a faltar → reaparece en la lista
+    gotSet.delete(k);
+    refreshFaltaCell(cell,team,num);
+  } else {
+    // La consigue → desaparece de Faltan, aparece en Pegadas
+    gotSet.add(k);
+    celebrate(cell);
+    // Animación de salida y luego remover
+    cell.style.transition='opacity .3s,transform .3s';
+    cell.style.opacity='0';
+    cell.style.transform='scale(.85)';
+    setTimeout(()=>{
+      cell.remove();
+      // Si no quedan chips, marcar equipo como completo
+      const card=document.querySelector(`.team[data-team="${team.name.toLowerCase()}"]`);
+      if(card){
+        const rem=remainingFor(team);
+        const badge=card.querySelector('.team-badge-inline');
+        if(badge) badge.textContent=rem.length===0?'✓':rem.length;
+        if(rem.length===0) card.classList.add('done'); else card.classList.remove('done');
+        // Si no quedan casilleros, colapsar la tarjeta
+        const cas=card.querySelector('.casilleros');
+        if(cas && cas.children.length===0){
+          const btn=card.querySelector('.team-toggle');
+          if(btn) btn.classList.remove('open');
+          cas.style.display='none';
+        }
+      }
+    },300);
+  }
   save(); updateStats(); buildSpecialPanel(); applyFilter();
 }
 function applyFilter() {
@@ -631,7 +960,7 @@ function buildRepetidas() {
     </div>`;
     const grid=document.createElement('div'); grid.className='rep-grid';
     grid.style.display='none';
-    team.missing.forEach(num=>grid.appendChild(makeRepCell(team,num)));
+    ALL_NUMS.forEach(num=>grid.appendChild(makeRepCell(team,num)));
     card.appendChild(grid);
     const btn=card.querySelector('.team-toggle'), head=card.querySelector('.team-head');
     const toggle=()=>{const o=btn.classList.toggle('open');grid.style.display=o?'':'none';};
@@ -682,7 +1011,7 @@ function buildPegadas() {
 
   // Equipos con faltantes parciales: mostrar las que ya están pegadas (no están en missing)
   teamsData.forEach((team,idx)=>{
-    const pegs=pegadasFor(team); if(!pegs.length) return;
+    const pegs=gotFor(team); if(!pegs.length) return;
     const card=document.createElement('div'); card.className='team done';
     card.style.animationDelay=(Math.min(idx,15)*.025)+'s';
     card.innerHTML=`<div class="team-head" style="padding-bottom:12px">
@@ -867,7 +1196,7 @@ document.getElementById('optReset').addEventListener('click',()=>{
   if(confirm('¿Reiniciar todo? Se borra el progreso, las repetidas y el match.')){
     gotSet.clear(); repMap={}; save();
     buildFaltan(); buildSpecialPanel(); updateStats();
-    showToast('¡Reiniciado!'); closeSheet();
+    showToast('¡Reiniciado! Marcá las que tenés 📌'); closeSheet();
   }
 });
 
