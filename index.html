@@ -129,6 +129,21 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
   align-self:flex-end;padding-bottom:4px;
 }
 
+/* Mini stats bajo el número */
+.dash-stats{
+  display:flex;align-items:center;gap:8px;margin-top:6px;
+}
+.dash-stat{display:flex;align-items:baseline;gap:4px}
+.dash-stat-val{
+  font-family:var(--f-display);font-size:16px;font-weight:400;
+  color:#fff;line-height:1;
+}
+.dash-stat-lbl{
+  font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.4);
+}
+.dash-stat-div{width:1px;height:12px;background:rgba(255,255,255,.2)}
+
 /* Arco de progreso — compacto a la derecha */
 .progress-ring{
   flex-shrink:0;
@@ -466,6 +481,17 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
         <div class="chalk-num" id="cntFaltan">0</div>
         <div class="chalk-sub">figuritas</div>
       </div>
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <span class="dash-stat-val" id="dashComplete">0</span>
+          <span class="dash-stat-lbl">países listos</span>
+        </div>
+        <div class="dash-stat-div"></div>
+        <div class="dash-stat">
+          <span class="dash-stat-val" id="dashPeg">0</span>
+          <span class="dash-stat-lbl">pegadas</span>
+        </div>
+      </div>
     </div>
     <div class="progress-ring">
       <svg class="ring-svg" viewBox="0 0 46 46">
@@ -502,20 +528,7 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
   </div>
   <div class="section-lbl">Selecciones · Figuritas que faltan</div>
   <div id="teamsContainer"></div>
-  <div class="totals">
-    <div>
-      <div class="tot-num" id="totFaltan">0</div>
-      <div class="tot-lbl">Me faltan</div>
-    </div>
-  </div>
-  <div class="completed-wrap">
-    <button class="completed-toggle" id="completedToggle">
-      <span>✅ Países completos</span>
-      <span class="completed-count">9</span>
-      <span class="completed-arrow">▼</span>
-    </button>
-    <div class="completed-list hidden" id="completedList"></div>
-  </div>
+
 </div>
 
 <!-- ════ PAGE: REPETIDAS ════ -->
@@ -820,7 +833,7 @@ function updateStats() {
   const pct    = Math.round((tengo / TOTAL_STICKERS) * 100);
 
   // Pizarrón: faltan
-  ['cntFaltan','totFaltan'].forEach(id=>{
+  ['cntFaltan'].forEach(id=>{
     const el=document.getElementById(id); if(!el)return;
     const old=parseInt(el.textContent)||0; el.textContent=faltan;
     if(old!==faltan){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
@@ -835,6 +848,14 @@ function updateStats() {
     ring.style.strokeDashoffset = circ - (circ * pct / 100);
   }
   if(pctEl) pctEl.textContent = pct+'%';
+
+  // Mini stats del dashboard
+  const completeCount = completedTeams.length +
+    teamsData.filter(t => remainingFor(t).length === 0).length;
+  const dashC = document.getElementById('dashComplete');
+  const dashP = document.getElementById('dashPeg');
+  if(dashC) dashC.textContent = completeCount;
+  if(dashP) dashP.textContent = tengo;
 
   // Badges de tabs
   document.getElementById('badgeFaltan').textContent = faltan;
@@ -1045,14 +1066,7 @@ function buildPegadas() {
 }
 
 // ── Completed in Faltan tab ──
-function buildCompletedList() {
-  const list=document.getElementById('completedList'); if(!list)return;
-  list.innerHTML=completedTeams.map(t=>`
-    <div class="completed-item">
-      <span class="completed-flag">${t.flag}</span>
-      <span><div class="completed-code">${t.code}</div><div class="completed-page">${t.name}${t.page?` · pág. ${t.page}`:''}</div></span>
-    </div>`).join('');
-}
+function buildCompletedList() { /* datos ahora en dashboard */ }
 
 // ── QR ──
 let qrInstance=null, scanStream=null, scanAnimFrame=null;
@@ -1170,10 +1184,7 @@ document.getElementById('btnScanQr').addEventListener('click',startScan);
 document.getElementById('btnStopScan').addEventListener('click',stopScan);
 
 /* ── Completed toggle ── */
-document.getElementById('completedToggle').addEventListener('click',()=>{
-  const btn=document.getElementById('completedToggle'), list=document.getElementById('completedList');
-  btn.classList.toggle('open'); list.classList.toggle('hidden');
-});
+// completed section removed — datos en dashboard
 
 /* ── Share sheet ── */
 const sheet=document.getElementById('shareSheet');
