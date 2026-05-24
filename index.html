@@ -1053,11 +1053,11 @@ function applyFilter() {
 // ── Repetidas ──
 function buildRepetidas() {
   const container=document.getElementById('repContainer'); container.innerHTML='';
-  teamsData.forEach((team,idx)=>{
-    if(team.missing.length===0) return;
+
+  // Función para crear tarjeta de repetidas
+  function makeRepCard(team, idx) {
     const card=document.createElement('div'); card.className='team';
-    card.style.animationDelay=(Math.min(idx,15)*.03)+'s';
-    const startOpen=false;
+    card.style.animationDelay=(Math.min(idx,15)*.02)+'s';
     card.innerHTML=`<div class="team-head">
       <span class="team-flag">${team.flag}</span>
       <span class="team-info">
@@ -1075,7 +1075,19 @@ function buildRepetidas() {
     btn.addEventListener('click',e=>{e.stopPropagation();toggle();}); head.addEventListener('click',toggle);
     container.appendChild(card);
     updateRepBadge(team);
-  });
+  }
+
+  // Todos los equipos con faltantes
+  teamsData.forEach((team,idx) => makeRepCard(team, idx));
+
+  // Países completos — también pueden tener repetidas
+  if(completedTeams.length) {
+    const lbl=document.createElement('div');
+    lbl.className='section-lbl'; lbl.style.marginTop='12px';
+    lbl.textContent='Países completos';
+    container.appendChild(lbl);
+    completedTeams.forEach((team,idx) => makeRepCard(team, teamsData.length+idx));
+  }
 }
 
 function makeRepCell(team,num) {
@@ -1110,7 +1122,9 @@ function changeRep(key,team,cell,safeId,delta) {
 
 function updateRepBadge(team) {
   const badge=document.getElementById('repBadge-'+team.code); if(!badge)return;
-  const total=team.missing.reduce((a,n)=>a+(repMap[keyFor(team,n)]||0),0);
+  // Sumar repetidas de todos los números (para completos) o solo de missing (para parciales)
+  const nums = team.missing && team.missing.length ? team.missing : ALL_NUMS;
+  const total = ALL_NUMS.reduce((a,n)=>a+(repMap[keyFor(team,n)]||0),0);
   badge.textContent=total; badge.style.background=total>0?'var(--blue)':'';
 }
 
