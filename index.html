@@ -138,13 +138,13 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 /* Franja superior del scoreboard: nombre */
 .scoreboard-name{
   position:relative;z-index:1;
-  background:linear-gradient(135deg, rgba(201,145,42,.15), rgba(201,145,42,.05));
-  border-bottom:1px solid rgba(201,145,42,.2);
-  padding:10px 16px 8px;
+  background:linear-gradient(135deg, rgba(201,145,42,.12), rgba(201,145,42,.03));
+  border-bottom:1px solid rgba(201,145,42,.15);
+  padding:8px 14px 7px;
   display:flex;align-items:center;justify-content:space-between;
 }
 .title-name{
-  font-family:var(--f-display);font-size:26px;line-height:1;
+  font-family:var(--f-display);font-size:22px;line-height:1;
   color:#f0f0f0;letter-spacing:2px;text-transform:uppercase;
 }
 .scoreboard-badge{
@@ -209,21 +209,22 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 .scoreboard-stats{
   position:relative;z-index:1;
   display:flex;align-items:stretch;
-  border-top:1px solid rgba(255,255,255,.06);
+  border-top:1px solid rgba(255,255,255,.08);
 }
 .dash-stat{
-  flex:1;display:flex;flex-direction:column;align-items:center;
-  padding:8px 8px 10px;gap:2px;
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px 4px 14px;gap:3px;
 }
-.dash-stat+.dash-stat{border-left:1px solid rgba(255,255,255,.06)}
+.dash-stat+.dash-stat{border-left:1px solid rgba(255,255,255,.07)}
 .dash-stat-val{
-  font-family:var(--f-display);font-size:22px;color:#fff;line-height:1;
+  font-family:var(--f-display);font-size:28px;color:#fff;line-height:1;
+  text-shadow:0 0 20px rgba(255,255,255,.2);
 }
 .dash-stat-lbl{
-  font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
-  color:rgba(255,255,255,.35);text-align:center;
+  font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);text-align:center;margin-top:1px;
 }
-.dash-stat-div{display:none}/* no usado */
+.dash-stat-div{display:none}
 
 /* Ocultar el arco — reemplazado por barra */
 .progress-ring{display:none}
@@ -267,22 +268,31 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 .section-lbl::after{content:'';flex:1;height:1px;background:var(--card-border)}
 
 /* ── Special boxes (Escudos / Equipos) ── */
-.special-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.special-panel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:14px}
 .sbox{
   background:var(--gold-light);border:1.5px solid var(--gold-border);
-  border-radius:12px;padding:11px 12px;
+  border-radius:12px;padding:9px 10px;
+}
+.sbox.sbox-complete{
+  background:var(--green-light);border-color:rgba(74,124,89,.3);
 }
 .sbox-head{
-  display:flex;align-items:center;gap:6px;margin-bottom:8px;
-  font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:5px;margin-bottom:7px;
+  font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);
 }
-.sbox-count{margin-left:auto;font-family:var(--f-display);font-size:20px;color:var(--gold)}
-.sbox-chips{display:flex;flex-wrap:wrap;gap:4px}
+.sbox.sbox-complete .sbox-head{color:var(--green)}
+.sbox-count{margin-left:auto;font-family:var(--f-display);font-size:18px;color:var(--gold)}
+.sbox-count-green{color:var(--green)!important}
+.sbox-chips{display:flex;flex-wrap:wrap;gap:3px}
 .sbox-chip{
   background:#fff;border:1px solid var(--gold-border);border-radius:20px;
-  padding:2px 9px;font-size:11px;font-weight:700;color:var(--gold);
+  padding:2px 7px;font-size:10px;font-weight:700;color:var(--gold);
 }
-.sbox-none{font-size:12px;color:var(--field);font-weight:700}
+.sbox-done-count{
+  font-family:var(--f-display);font-size:20px;color:var(--green);
+  display:block;text-align:center;width:100%;padding-top:2px;
+}
+.sbox-none{font-size:11px;color:var(--field);font-weight:700}
 
 /* ── Buscador ── */
 .search-wrap{margin-bottom:14px;position:relative}
@@ -542,43 +552,36 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 
   <!-- SCOREBOARD -->
   <div class="dash-strip">
-    <!-- Franja nombre -->
+    <!-- Franja nombre + % -->
     <div class="scoreboard-name">
       <div class="title-name">MATU AGUILA</div>
       <div class="scoreboard-badge" id="ringPct">0%</div>
     </div>
 
-    <!-- Número grande central -->
-    <div class="scoreboard-main">
-      <div class="scoreboard-left">
-        <span class="chalk-label">Me faltan</span>
-        <div class="chalk-row">
-          <div class="chalk-num" id="cntFaltan">0</div>
-          <div class="chalk-sub">figuritas</div>
-        </div>
+    <!-- 4 indicadores principales -->
+    <div class="scoreboard-stats">
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="cntFaltan">0</span>
+        <span class="dash-stat-lbl">Faltan</span>
+      </div>
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="dashShields">0</span>
+        <span class="dash-stat-lbl">Escudos</span>
+      </div>
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="dashSquads">0</span>
+        <span class="dash-stat-lbl">Equipos</span>
+      </div>
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="dashComplete">0</span>
+        <span class="dash-stat-lbl">Completos</span>
       </div>
     </div>
 
-    <!-- Barra de progreso LED -->
+    <!-- Barra LED -->
     <div class="scoreboard-bar-wrap">
       <div class="scoreboard-bar">
         <div class="scoreboard-bar-fill" id="ringFill" style="width:0%"></div>
-      </div>
-    </div>
-
-    <!-- Stats row -->
-    <div class="scoreboard-stats">
-      <div class="dash-stat">
-        <span class="dash-stat-val" id="dashComplete">0</span>
-        <span class="dash-stat-lbl">Países listos</span>
-      </div>
-      <div class="dash-stat">
-        <span class="dash-stat-val" id="dashPeg">0</span>
-        <span class="dash-stat-lbl">Pegadas</span>
-      </div>
-      <div class="dash-stat">
-        <span class="dash-stat-val" id="badgeRep2">0</span>
-        <span class="dash-stat-lbl">Repetidas</span>
       </div>
     </div>
   </div>
@@ -601,7 +604,7 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 <!-- ════ PAGE: FALTAN ════ -->
 <div class="page" id="pageFaltan">
   <div style="height:14px"></div>
-  <div id="specialPanel" class="special-panel"></div>
+  <!-- panel especial integrado en scoreboard -->
   <div class="search-wrap">
     <span class="search-ico">🔍</span>
     <input type="text" class="search" id="search" placeholder="Buscar selección..." autocomplete="off" autocorrect="off" autocapitalize="off">
@@ -925,7 +928,7 @@ function updateStats() {
   if(ring) ring.style.width = pct+'%';
   if(pctEl) pctEl.textContent = pct+'%';
 
-  // Stats del scoreboard
+  // 4 indicadores del scoreboard — se llenan desde buildSpecialPanel
   const completeCount = completedTeams.length +
     teamsData.filter(t => remainingFor(t).length === 0).length;
   const dashC = document.getElementById('dashComplete');
@@ -948,10 +951,16 @@ function buildSpecialPanel() {
     if(!gotSet.has(keyFor(t,1)))  shields.push(t.code);
     if(!gotSet.has(keyFor(t,13))) squads.push(t.code);
   });
-  const chips=arr=>arr.length ? arr.map(c=>`<span class="sbox-chip">${c}</span>`).join('') : '<span class="sbox-none">¡Todos! 🎉</span>';
-  document.getElementById('specialPanel').innerHTML=`
-    <div class="sbox"><div class="sbox-head"><span>🛡️</span> Escudos <span class="sbox-count">${shields.length}</span></div><div class="sbox-chips">${chips(shields)}</div></div>
-    <div class="sbox"><div class="sbox-head"><span>📸</span> Equipos <span class="sbox-count">${squads.length}</span></div><div class="sbox-chips">${chips(squads)}</div></div>`;
+  const completeCount = completedTeams.length +
+    teamsData.filter(t => remainingFor(t).length === 0).length;
+
+  // Alimentar los 4 indicadores del scoreboard
+  const elS = document.getElementById('dashShields');
+  const elQ = document.getElementById('dashSquads');
+  const elC = document.getElementById('dashComplete');
+  if(elS) elS.textContent = shields.length;
+  if(elQ) elQ.textContent = squads.length;
+  if(elC) elC.textContent = completeCount;
 }
 
 // ── Faltan ──
@@ -965,7 +974,7 @@ function buildFaltan() {
     card.className='team'+(rem.length===0?' done':'');
     card.dataset.team=team.name.toLowerCase(); card.dataset.code=team.code.toLowerCase();
     card.style.animationDelay=(Math.min(idx,15)*.03)+'s';
-    const startOpen=idx<5;
+    const startOpen=false;
     card.innerHTML=`<div class="team-head">
       <span class="team-flag">${team.flag}</span>
       <span class="team-info">
@@ -1071,29 +1080,30 @@ function buildRepetidas() {
 
 function makeRepCell(team,num) {
   const key=keyFor(team,num);
+  const safeId='rc-'+key.replace(/[^a-zA-Z0-9]/g,'_');
   let label='';
   if(num===1) label=team.code==='FWC'?'Copa':'Escudo';
-  else if(num===13) label='Foto';
+  else if(num===13) label='Foto equipo';
   else if(team.players&&team.players[num]) label=team.players[num].split(' ').pop()||'';
   const cell=document.createElement('div'); cell.className='rep-cell';
   const cnt=repMap[key]||0; if(cnt>0) cell.classList.add('has-reps');
   cell.innerHTML=`<span class="rep-num">${num}</span><span class="rep-name">${label}</span>
     <div class="rep-controls">
-      <button class="rep-btn minus" data-key="${key}" data-team="${team.code}">−</button>
-      <span class="rep-count" id="rc-${key}">${cnt}</span>
-      <button class="rep-btn plus" data-key="${key}" data-team="${team.code}">+</button>
+      <button class="rep-btn minus">−</button>
+      <span class="rep-count" id="${safeId}">${cnt}</span>
+      <button class="rep-btn plus">+</button>
     </div>`;
-  cell.querySelector('.rep-btn.plus').addEventListener('click',e=>{e.stopPropagation();changeRep(key,team,cell,1);});
-  cell.querySelector('.rep-btn.minus').addEventListener('click',e=>{e.stopPropagation();changeRep(key,team,cell,-1);});
+  cell.querySelector('.rep-btn.plus').addEventListener('click',e=>{e.stopPropagation();changeRep(key,team,cell,safeId,1);});
+  cell.querySelector('.rep-btn.minus').addEventListener('click',e=>{e.stopPropagation();changeRep(key,team,cell,safeId,-1);});
   return cell;
 }
 
-function changeRep(key,team,cell,delta) {
+function changeRep(key,team,cell,safeId,delta) {
   repMap[key]=(repMap[key]||0)+delta;
   if(repMap[key]<0) repMap[key]=0;
   if(repMap[key]===0) delete repMap[key];
   const cnt=repMap[key]||0;
-  const countEl=document.getElementById('rc-'+key); if(countEl) countEl.textContent=cnt;
+  const countEl=document.getElementById(safeId); if(countEl) countEl.textContent=cnt;
   cell.classList.toggle('has-reps',cnt>0);
   updateRepBadge(team); updateStats(); save();
 }
@@ -1108,32 +1118,45 @@ function updateRepBadge(team) {
 function buildPegadas() {
   const container=document.getElementById('pegContainer'); container.innerHTML='';
 
-  // Equipos con faltantes parciales: mostrar las que ya están pegadas (no están en missing)
+  // Equipos con faltantes parciales: mostrar las pegadas como fila colapsable
   teamsData.forEach((team,idx)=>{
     const pegs=gotFor(team); if(!pegs.length) return;
     const card=document.createElement('div'); card.className='team done';
     card.style.animationDelay=(Math.min(idx,15)*.025)+'s';
-    card.innerHTML=`<div class="team-head" style="padding-bottom:12px">
+
+    const head=document.createElement('div'); head.className='team-head';
+    head.innerHTML=`
       <span class="team-flag">${team.flag}</span>
       <span class="team-info">
         <span class="team-code">${team.code} <span class="team-badge-inline" style="background:var(--green)">${pegs.length}</span></span>
         <span class="team-country">${team.name}${team.page?`<span class="team-page">pág. ${team.page}</span>`:''}</span>
       </span>
-    </div>
-    <div class="peg-grid">${pegs.map(n=>{
+      <button class="team-toggle" aria-label="ver">▼</button>`;
+    card.appendChild(head);
+
+    // Grid de chips — colapsado por defecto
+    const grid=document.createElement('div'); grid.className='peg-grid'; grid.style.display='none';
+    grid.innerHTML=pegs.map(n=>{
       let label='';
       if(n===1) label=team.code==='FWC'?'Copa':'Escudo';
       else if(n===13) label='Equipo';
       else if(team.players&&team.players[n]) label=team.players[n].split(' ').pop()||'';
       return `<div class="peg-chip"><span class="peg-num">${n}</span><span class="peg-name">${label}</span></div>`;
-    }).join('')}</div>`;
+    }).join('');
+    card.appendChild(grid);
+
+    const btn=head.querySelector('.team-toggle');
+    const toggle=()=>{const o=btn.classList.toggle('open');grid.style.display=o?'':'none';};
+    btn.addEventListener('click',e=>{e.stopPropagation();toggle();});
+    head.addEventListener('click',toggle);
+
     container.appendChild(card);
   });
 
-  // Equipos completos
+  // Equipos completos — filas simples, sin chips
   if(completedTeams.length) {
     const lbl=document.createElement('div'); lbl.className='section-lbl'; lbl.style.marginTop='16px';
-    lbl.innerHTML='Países completos ✅ <span style="flex:1;height:1.5px;background:var(--gray-200);border-radius:2px;display:block;margin-left:8px"></span>';
+    lbl.innerHTML='Países completos ✅';
     container.appendChild(lbl);
     completedTeams.forEach(t=>{
       const card=document.createElement('div'); card.className='completed-item'; card.style.marginBottom='6px';
