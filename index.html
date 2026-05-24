@@ -70,120 +70,189 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 
 /* ════════════════ HEADER ════════════════ */
 /* ════════ HEADER — compacto, una sola franja ════════ */
+/* ════════ HEADER — SCOREBOARD DE ESTADIO ════════ */
 .header{
-  background:var(--field-dark);
-  padding:calc(var(--safe-top)+10px) 16px 0;
+  background:#0a1a0a;
+  padding:calc(var(--safe-top)+10px) 0 0;
+  position:relative;
+  overflow:hidden;
 }
 
-/* Fila 1: eyebrow + compartir */
+/* Textura LED/pixelada de fondo */
+.header::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(40,100,40,.5) 0%, transparent 70%),
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,.15) 3px, rgba(0,0,0,.15) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,.08) 3px, rgba(0,0,0,.08) 4px);
+  pointer-events:none;
+}
+
+/* Línea dorada superior tipo estadio premium */
+.header::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg, transparent, #c9912a 20%, #f0c060 50%, #c9912a 80%, transparent);
+}
+
+/* Fila top: eyebrow + compartir */
 .header-top{
   display:flex;align-items:center;justify-content:space-between;
-  margin-bottom:8px;gap:8px;
+  padding:0 16px;margin-bottom:10px;gap:8px;position:relative;
 }
 .title-eyebrow{
-  font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;
-  color:rgba(255,255,255,.4);
+  font-size:9px;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);font-family:var(--f-body);
 }
 .share-btn-mini{
-  background:rgba(255,255,255,.1);
-  color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.15);
-  border-radius:50px;padding:7px 14px;
+  background:rgba(255,255,255,.07);
+  color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);
+  border-radius:6px;padding:7px 14px;
   font-family:var(--f-body);font-size:12px;font-weight:600;
   cursor:pointer;display:flex;align-items:center;gap:5px;
   white-space:nowrap;transition:all .2s;flex-shrink:0;
 }
-.share-btn-mini:active{background:rgba(255,255,255,.2);transform:scale(.95)}
+.share-btn-mini:active{background:rgba(255,255,255,.15);transform:scale(.95)}
 
-/* Fila 2: dashboard compacto — TODO en una línea */
+/* ── SCOREBOARD principal ── */
 .dash-strip{
-  display:flex;align-items:center;gap:10px;
-  padding:0 0 12px;
+  position:relative;
+  margin:0 12px 12px;
+  background:#0d1f0d;
+  border-radius:12px;
+  border:2px solid rgba(255,255,255,.08);
+  overflow:hidden;
+  box-shadow:
+    0 0 0 1px rgba(201,145,42,.2),
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 8px 32px rgba(0,0,0,.6);
 }
 
-/* Bloque izq: nombre + número */
-.dash-left{flex:1;min-width:0}
+/* Ruido de LED dentro del scoreboard */
+.dash-strip::before{
+  content:'';position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.12) 2px, rgba(0,0,0,.12) 3px);
+  pointer-events:none;z-index:0;
+}
+
+/* Franja superior del scoreboard: nombre */
+.scoreboard-name{
+  position:relative;z-index:1;
+  background:linear-gradient(135deg, rgba(201,145,42,.15), rgba(201,145,42,.05));
+  border-bottom:1px solid rgba(201,145,42,.2);
+  padding:10px 16px 8px;
+  display:flex;align-items:center;justify-content:space-between;
+}
 .title-name{
-  font-family:var(--f-display);font-size:28px;line-height:1;
-  color:#fff;letter-spacing:.3px;text-transform:uppercase;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:var(--f-display);font-size:26px;line-height:1;
+  color:#f0f0f0;letter-spacing:2px;text-transform:uppercase;
 }
-.chalk-row{
-  display:flex;align-items:baseline;gap:6px;margin-top:4px;
+.scoreboard-badge{
+  font-family:var(--f-display);font-size:11px;letter-spacing:2px;
+  color:var(--gold);background:rgba(201,145,42,.15);
+  border:1px solid rgba(201,145,42,.3);border-radius:4px;
+  padding:3px 10px;text-transform:uppercase;
 }
+
+/* Fila central: el número grande */
+.scoreboard-main{
+  position:relative;z-index:1;
+  display:flex;align-items:center;
+  padding:12px 16px 8px;
+  gap:0;
+}
+.scoreboard-left{flex:1}
 .chalk-label{
-  font-family:var(--f-chalk);font-size:12px;
-  color:rgba(255,255,255,.5);letter-spacing:.3px;
-  white-space:nowrap;
+  font-family:var(--f-chalk);font-size:13px;
+  color:rgba(255,255,255,.4);letter-spacing:.5px;
+  display:block;margin-bottom:0;
 }
+.chalk-row{display:flex;align-items:baseline;gap:8px}
 .chalk-num{
-  font-family:var(--f-chalk);font-size:48px;font-weight:700;line-height:1;
-  color:#fff;letter-spacing:-1px;
-  text-shadow:0 0 20px rgba(255,255,255,.2);
+  font-family:var(--f-display);font-size:72px;font-weight:400;line-height:.9;
+  color:#fff;letter-spacing:-2px;
+  text-shadow:
+    0 0 40px rgba(255,255,255,.3),
+    0 0 80px rgba(100,200,100,.15),
+    2px 2px 0 rgba(0,0,0,.5);
   transition:transform .3s cubic-bezier(.3,1.6,.5,1);
 }
 .chalk-num.pop{animation:chalkPop .35s cubic-bezier(.3,1.7,.5,1)}
-@keyframes chalkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes chalkPop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .chalk-sub{
-  font-family:var(--f-chalk);font-size:12px;
-  color:rgba(255,255,255,.35);
-  align-self:flex-end;padding-bottom:4px;
+  font-family:var(--f-chalk);font-size:13px;
+  color:rgba(255,255,255,.3);align-self:flex-end;padding-bottom:10px;
 }
 
-/* Mini stats bajo el número */
-.dash-stats{
-  display:flex;align-items:center;gap:8px;margin-top:6px;
+/* Barra de progreso LED horizontal */
+.scoreboard-bar-wrap{
+  position:relative;z-index:1;
+  padding:0 16px 4px;
 }
-.dash-stat{display:flex;align-items:baseline;gap:4px}
+.scoreboard-bar{
+  height:6px;background:rgba(255,255,255,.06);
+  border-radius:3px;overflow:hidden;position:relative;
+}
+.scoreboard-bar-fill{
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg, #2d7a2d, #5fc45f, #90ef90);
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 8px rgba(90,200,90,.6);
+  position:relative;
+}
+.scoreboard-bar-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:3px;
+  background:#fff;box-shadow:0 0 6px #fff;border-radius:2px;
+}
+
+/* Stats row inferior */
+.scoreboard-stats{
+  position:relative;z-index:1;
+  display:flex;align-items:stretch;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.dash-stat{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:8px 8px 10px;gap:2px;
+}
+.dash-stat+.dash-stat{border-left:1px solid rgba(255,255,255,.06)}
 .dash-stat-val{
-  font-family:var(--f-display);font-size:16px;font-weight:400;
-  color:#fff;line-height:1;
+  font-family:var(--f-display);font-size:22px;color:#fff;line-height:1;
 }
 .dash-stat-lbl{
-  font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
-  color:rgba(255,255,255,.4);
+  font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);text-align:center;
 }
-.dash-stat-div{width:1px;height:12px;background:rgba(255,255,255,.2)}
+.dash-stat-div{display:none}/* no usado */
 
-/* Arco de progreso — compacto a la derecha */
-.progress-ring{
-  flex-shrink:0;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-}
-.ring-svg{width:52px;height:52px}
-.ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4.5}
-.ring-fill{
-  fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;
-  stroke-dasharray:119.4;stroke-dashoffset:119.4;
-  transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);
-  transform:rotate(-90deg);transform-origin:50% 50%;
-}
-.ring-pct{font-family:var(--f-display);font-size:13px;color:#fff;line-height:1;text-align:center}
-.ring-label{font-size:8px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);text-align:center}
+/* Ocultar el arco — reemplazado por barra */
+.progress-ring{display:none}
+.ring-svg,.ring-bg,.ring-fill,.ring-pct,.ring-label{display:none}
 
-/* ── TABS — delgados y claros ── */
+/* ── TABS ── */
 .tabs{
-  display:flex;margin:0 -16px;
-  background:rgba(0,0,0,.2);
-  border-top:1px solid rgba(255,255,255,.07);
+  display:flex;margin:0;
+  background:rgba(0,0,0,.3);
+  border-top:1px solid rgba(255,255,255,.06);
 }
 .tab{
   flex:1;background:transparent;border:none;
-  border-bottom:2.5px solid transparent;
+  border-bottom:2px solid transparent;
   padding:9px 2px 8px;
   font-family:var(--f-body);font-size:11px;font-weight:700;
-  color:rgba(255,255,255,.4);cursor:pointer;
+  color:rgba(255,255,255,.35);cursor:pointer;
   transition:color .18s,border-color .18s;
   display:flex;align-items:center;justify-content:center;gap:4px;
-  letter-spacing:.2px;white-space:nowrap;
+  white-space:nowrap;
 }
-.tab.active{color:#fff;border-bottom-color:#fff}
+.tab.active{color:#fff;border-bottom-color:var(--gold)}
 .tab-badge{
   font-size:10px;font-weight:700;
-  background:rgba(255,255,255,.1);color:rgba(255,255,255,.5);
-  border-radius:20px;padding:0 6px;line-height:16px;
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.4);
+  border-radius:4px;padding:0 5px;line-height:16px;
   transition:all .18s;
 }
-.tab.active .tab-badge{background:#fff;color:var(--field-dark)}
+.tab.active .tab-badge{background:var(--gold);color:#000}
 
 /* ════════════════ PAGE SHELL ════════════════ */
 .page{padding:16px 18px 0}
@@ -464,42 +533,53 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
      #tabPeg, #tabQr, #search, #shareSheet, #toast, #qrCanvas,
      #matchResult                                                  -->
 
-<!-- HEADER -->
+<!-- HEADER — SCOREBOARD DE ESTADIO -->
 <div class="header">
-  <!-- Fila 1: eyebrow + compartir -->
   <div class="header-top">
     <div class="title-eyebrow">⚽ FIFA WORLD CUP 2026</div>
     <button class="share-btn-mini" id="shareBtn">📤 Compartir</button>
   </div>
 
-  <!-- Fila 2: nombre + número + arco — todo en una línea -->
+  <!-- SCOREBOARD -->
   <div class="dash-strip">
-    <div class="dash-left">
+    <!-- Franja nombre -->
+    <div class="scoreboard-name">
       <div class="title-name">MATU AGUILA</div>
-      <div class="chalk-row">
-        <div class="chalk-label">Me faltan</div>
-        <div class="chalk-num" id="cntFaltan">0</div>
-        <div class="chalk-sub">figuritas</div>
-      </div>
-      <div class="dash-stats">
-        <div class="dash-stat">
-          <span class="dash-stat-val" id="dashComplete">0</span>
-          <span class="dash-stat-lbl">países listos</span>
-        </div>
-        <div class="dash-stat-div"></div>
-        <div class="dash-stat">
-          <span class="dash-stat-val" id="dashPeg">0</span>
-          <span class="dash-stat-lbl">pegadas</span>
+      <div class="scoreboard-badge" id="ringPct">0%</div>
+    </div>
+
+    <!-- Número grande central -->
+    <div class="scoreboard-main">
+      <div class="scoreboard-left">
+        <span class="chalk-label">Me faltan</span>
+        <div class="chalk-row">
+          <div class="chalk-num" id="cntFaltan">0</div>
+          <div class="chalk-sub">figuritas</div>
         </div>
       </div>
     </div>
-    <div class="progress-ring">
-      <svg class="ring-svg" viewBox="0 0 46 46">
-        <circle class="ring-bg" cx="23" cy="23" r="19"/>
-        <circle class="ring-fill" id="ringFill" cx="23" cy="23" r="19"/>
-      </svg>
-      <div class="ring-pct" id="ringPct">0%</div>
-      <div class="ring-label">listo</div>
+
+    <!-- Barra de progreso LED -->
+    <div class="scoreboard-bar-wrap">
+      <div class="scoreboard-bar">
+        <div class="scoreboard-bar-fill" id="ringFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="scoreboard-stats">
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="dashComplete">0</span>
+        <span class="dash-stat-lbl">Países listos</span>
+      </div>
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="dashPeg">0</span>
+        <span class="dash-stat-lbl">Pegadas</span>
+      </div>
+      <div class="dash-stat">
+        <span class="dash-stat-val" id="badgeRep2">0</span>
+        <span class="dash-stat-lbl">Repetidas</span>
+      </div>
     </div>
   </div>
 
@@ -636,46 +716,46 @@ body{padding-bottom:calc(var(--safe-bot)+32px)}
 /* ═══ SECCIÓN 1 · DATA ════════════════════════════════════════════
    Editar SOLO cuando cambia la lista de faltantes.              */
 const teamsData = [
-  { name:'Corea del Sur',   code:'KOR', page:12,  flag:'🇰🇷', missing:[8,12,14,20],       players:{8:'Tae-seok Lee',12:'Kang-in Lee',14:'Seung-ho Paik',20:'Hyeon-Gyu Oh'} },
-  { name:'República Checa', code:'CZE', page:14,  flag:'🇨🇿', missing:[4,5,12,18],         players:{4:'Ladislav Krejci',5:'Vladimir Coufal',12:'Tomas Soucek',18:'Vaclav Cerny'} },
-  { name:'Canadá',          code:'CAN', page:16,  flag:'🇨🇦', missing:[1,9,14],            players:{1:'Escudo',9:'Kamal Miller',14:'Jacob Shaffelburg'} },
-  { name:'Bosnia',          code:'BIH', page:18,  flag:'🇧🇦', missing:[8,12,20],           players:{8:'Amir Hadziahmetovic',12:'Ivan Basic',20:'Haris Tabakovic'} },
-  { name:'Brasil',          code:'BRA', page:24,  flag:'🇧🇷', missing:[20],               players:{20:'Estévão'} },
-  { name:'Marruecos',       code:'MAR', page:26,  flag:'🇲🇦', missing:[2,18,20],           players:{2:'Yassine Bounou',18:'Soufiane Rahimi',20:'Ayoub El Kaabi'} },
-  { name:'Haití',           code:'HAI', page:28,  flag:'🇭🇹', missing:[8,12,13,17,20],     players:{8:'Garven Metusala',12:'Jean-Ricner Bellegarde',13:'Foto de equipo',17:'Ruben Providence',20:'Frantzdy Pierrot'} },
-  { name:'Escocia',         code:'SCO', page:30,  flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', missing:[1,14,18],            players:{1:'Escudo',14:'Lewis Ferguson',18:'Lyndon Dykes'} },
-  { name:'Estados Unidos',  code:'USA', page:32,  flag:'🇺🇸', missing:[5,7,8,12,14,17],   players:{5:'Mark McKenzie',7:'Antonee Robinson',8:'Tyler Adams',12:'Timothy Weah',14:'Diego Luna',17:'Brenden Aaronson'} },
-  { name:'Paraguay',        code:'PAR', page:34,  flag:'🇵🇾', missing:[10,11,16],          players:{10:'Diego Gomez',11:'Damián Bobadilla',16:'A. Romero Gamarra'} },
-  { name:'Australia',       code:'AUS', page:36,  flag:'🇦🇺', missing:[8,9,16,19],         players:{8:'Cameron Burgess',9:'Lewis Miller',16:'Patrick Yazbek',19:'Nestory Irankunda'} },
-  { name:'Turquía',         code:'TUR', page:38,  flag:'🇹🇷', missing:[2,12],              players:{2:'Ugurcan Cakir',12:'Orkun Kokcu'} },
-  { name:'Alemania',        code:'GER', page:40,  flag:'🇩🇪', missing:[6,9,19,20],         players:{6:'Antonio Rüdiger',9:'Max Mittelstadt',19:'Karim Adeyemi',20:'Nick Woltemade'} },
-  { name:'Curazao',         code:'CUW', page:42,  flag:'🇨🇼', missing:[9,14,20],           players:{9:'Livano Comenencia',14:'Tahith Chong',20:'Sontje Hansen'} },
-  { name:'Costa de Marfil', code:'CIV', page:44,  flag:'🇨🇮', missing:[4,18,20],           players:{4:'Wilfried Singo',18:'Yan Diomande',20:'Oumar Diakite'} },
-  { name:'Ecuador',         code:'ECU', page:46,  flag:'🇪🇨', missing:[3,4,8,18],          players:{3:'Gonzalo Valle',4:'Piero Hincapié',8:'Joel Ordóñez',18:'Alan Minda'} },
-  { name:'Países Bajos',    code:'NED', page:48,  flag:'🇳🇱', missing:[7,10],             players:{7:'Nathan Aké',10:'Tijjani Reijnders'} },
-  { name:'Suecia',          code:'SWE', page:52,  flag:'🇸🇪', missing:[5,12,17],           players:{5:'Emil Holm',12:'Mattias Svanberg',17:'Dejan Kulusevski'} },
-  { name:'Túnez',           code:'TUN', page:54,  flag:'🇹🇳', missing:[7,15,19],           players:{7:'Ali Abdi',15:'Elias Achouri',19:'Sayfallah Ltaief'} },
-  { name:'Bélgica',         code:'BEL', page:58,  flag:'🇧🇪', missing:[3,18],              players:{3:'Arthur Theate',18:'Leandro Trossard'} },
-  { name:'Egipto',          code:'EGY', page:60,  flag:'🇪🇬', missing:[17],               players:{17:'Mohamed Salah'} },
-  { name:'Irán',            code:'IRN', page:62,  flag:'🇮🇷', missing:[5,6,8,9,14],        players:{5:'Milad Mohammadi',6:'Shojae Khalilzadeh',8:'Hossein Kanaani',9:'Sadegh Moharrami',14:'Omid Noorafkan'} },
-  { name:'Nueva Zelanda',   code:'NZL', page:64,  flag:'🇳🇿', missing:[4,9,17],            players:{4:'Michael Boxall',9:'Finn Surman',17:'Jurgen Locadia'} },
-  { name:'Cabo Verde',      code:'CPV', page:68,  flag:'🇨🇻', missing:[14,18],             players:{14:'Deroy Duarte',18:'Dailon Livramento'} },
-  { name:'Arabia Saudita',  code:'KSA', page:70,  flag:'🇸🇦', missing:[2,6,15,19],         players:{2:'Nawaf Alaqidi',6:'Jihad Thakri',15:'Nawaf Bouwashl',19:'Musab Aljuwayr'} },
-  { name:'Uruguay',         code:'URU', page:72,  flag:'🇺🇾', missing:[3,6,8,14],          players:{3:'Santiago Mele',6:'Sebastian Caceres',8:'Guillermo Varela',14:'Ronald Araujo'} },
-  { name:'Senegal',         code:'SEN', page:76,  flag:'🇸🇳', missing:[6,10,19],           players:{6:'Ismail Jakobs',10:'Pape Matar Sarr',19:'Idrissa Gana Gueye'} },
-  { name:'Irak',            code:'IRQ', page:78,  flag:'🇮🇶', missing:[7,11,15,16,20],     players:{7:'Zaid Tahseen',11:'Ibrahim Bavesh',15:'Akam Hashem',16:'Merchas Doski',20:'Mohanad Ali'} },
-  { name:'Noruega',         code:'NOR', page:80,  flag:'🇳🇴', missing:[11,19,20],          players:{11:'Sander Berge',19:'Morten Thorsby',20:'Oscar Bobb'} },
-  { name:'Argelia',         code:'ALG', page:84,  flag:'🇩🇿', missing:[18],               players:{18:'Ismael Bennacer'} },
-  { name:'Austria',         code:'AUT', page:86,  flag:'🇦🇹', missing:[3,4,7,18,19],       players:{3:'Patrick Pentz',4:'David Alaba',7:'Stefan Posch',18:'Phillipp Mwene',19:'Alexander Prass'} },
-  { name:'Jordania',        code:'JOR', page:88,  flag:'🇯🇴', missing:[8,16,20],           players:{8:'Mohammad Abualnadi',16:'Abdallah Nasib',20:'Ibrahim Sabra'} },
-  { name:'Congo',           code:'COD', page:92,  flag:'🇨🇩', missing:[3,6,7,10,16,17,20], players:{3:'Joris Kayembe',6:'Jordi Lamba',7:'Chancel Mbemba',10:'Edo Kayembe',16:'Yoane Wissa',17:'Brian Cipenga',20:'Nathanaël Mbuku'} },
-  { name:'Uzbekistán',      code:'UZB', page:94,  flag:'🇺🇿', missing:[20],               players:{20:'Akramjon Komilov'} },
-  { name:'Colombia',        code:'COL', page:96,  flag:'🇨🇴', missing:[5,7,11,18],         players:{5:'Santiago Arias',7:'Johan Mojica',11:'Richard Rios',18:'Daniel Muñoz'} },
-  { name:'Inglaterra',      code:'ENG', page:98,  flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', missing:[14,19],            players:{14:'John Stones',19:'Conor Gallagher'} },
-  { name:'Croacia',         code:'CRO', page:100, flag:'🇭🇷', missing:[5],                players:{5:'Martin Erlic'} },
-  { name:'Ghana',           code:'GHA', page:102, flag:'🇬🇭', missing:[3,9],              players:{3:'Abdul Manaf Nurudeen',9:'Thomas Partey'} },
-  { name:'Panamá',          code:'PAN', page:104, flag:'🇵🇦', missing:[9,13],             players:{9:'Jose Fajardo',13:'Foto de equipo'} },
-  { name:'Copa del Mundo',  code:'FWC', page:0,   flag:'🏆',  missing:[1,11,12],           players:{1:'Emblema',11:'FIFA Museum',12:'FIFA Museum'} },
+  { name:'Corea del Sur',   code:'KOR', page:12,  flag:'🇰🇷', missing:[],       players:{} },
+  { name:'República Checa', code:'CZE', page:14,  flag:'🇨🇿', missing:[],         players:{} },
+  { name:'Canadá',          code:'CAN', page:16,  flag:'🇨🇦', missing:[],            players:{} },
+  { name:'Bosnia',          code:'BIH', page:18,  flag:'🇧🇦', missing:[],           players:{} },
+  { name:'Brasil',          code:'BRA', page:24,  flag:'🇧🇷', missing:[],               players:{} },
+  { name:'Marruecos',       code:'MAR', page:26,  flag:'🇲🇦', missing:[13],           players:{13:'Foto de equipo'} },
+  { name:'Haití',           code:'HAI', page:28,  flag:'🇭🇹', missing:[],     players:{} },
+  { name:'Escocia',         code:'SCO', page:30,  flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', missing:[],            players:{} },
+  { name:'Estados Unidos',  code:'USA', page:32,  flag:'🇺🇸', missing:[],   players:{} },
+  { name:'Paraguay',        code:'PAR', page:34,  flag:'🇵🇾', missing:[],          players:{} },
+  { name:'Australia',       code:'AUS', page:36,  flag:'🇦🇺', missing:[8],         players:{8:'Cameron Burgess'} },
+  { name:'Turquía',         code:'TUR', page:38,  flag:'🇹🇷', missing:[],              players:{} },
+  { name:'Alemania',        code:'GER', page:40,  flag:'🇩🇪', missing:[],         players:{} },
+  { name:'Curazao',         code:'CUW', page:42,  flag:'🇨🇼', missing:[],           players:{} },
+  { name:'Costa de Marfil', code:'CIV', page:44,  flag:'🇨🇮', missing:[],           players:{} },
+  { name:'Ecuador',         code:'ECU', page:46,  flag:'🇪🇨', missing:[],          players:{} },
+  { name:'Países Bajos',    code:'NED', page:48,  flag:'🇳🇱', missing:[],             players:{} },
+  { name:'Suecia',          code:'SWE', page:52,  flag:'🇸🇪', missing:[],           players:{} },
+  { name:'Túnez',           code:'TUN', page:54,  flag:'🇹🇳', missing:[],           players:{} },
+  { name:'Bélgica',         code:'BEL', page:58,  flag:'🇧🇪', missing:[],              players:{} },
+  { name:'Egipto',          code:'EGY', page:60,  flag:'🇪🇬', missing:[],               players:{} },
+  { name:'Irán',            code:'IRN', page:62,  flag:'🇮🇷', missing:[],        players:{} },
+  { name:'Nueva Zelanda',   code:'NZL', page:64,  flag:'🇳🇿', missing:[],            players:{} },
+  { name:'Cabo Verde',      code:'CPV', page:68,  flag:'🇨🇻', missing:[],             players:{} },
+  { name:'Arabia Saudita',  code:'KSA', page:70,  flag:'🇸🇦', missing:[],         players:{} },
+  { name:'Uruguay',         code:'URU', page:72,  flag:'🇺🇾', missing:[],          players:{} },
+  { name:'Senegal',         code:'SEN', page:76,  flag:'🇸🇳', missing:[],           players:{} },
+  { name:'Irak',            code:'IRQ', page:78,  flag:'🇮🇶', missing:[],     players:{} },
+  { name:'Noruega',         code:'NOR', page:80,  flag:'🇳🇴', missing:[],          players:{} },
+  { name:'Argelia',         code:'ALG', page:84,  flag:'🇩🇿', missing:[],               players:{} },
+  { name:'Austria',         code:'AUT', page:86,  flag:'🇦🇹', missing:[],       players:{} },
+  { name:'Jordania',        code:'JOR', page:88,  flag:'🇯🇴', missing:[13],           players:{13:'Foto de equipo'} },
+  { name:'Congo',           code:'COD', page:92,  flag:'🇨🇩', missing:[], players:{} },
+  { name:'Uzbekistán',      code:'UZB', page:94,  flag:'🇺🇿', missing:[],               players:{} },
+  { name:'Colombia',        code:'COL', page:96,  flag:'🇨🇴', missing:[18],         players:{18:'James Rodriguez'} },
+  { name:'Inglaterra',      code:'ENG', page:98,  flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', missing:[],            players:{} },
+  { name:'Croacia',         code:'CRO', page:100, flag:'🇭🇷', missing:[],                players:{} },
+  { name:'Ghana',           code:'GHA', page:102, flag:'🇬🇭', missing:[],              players:{} },
+  { name:'Panamá',          code:'PAN', page:104, flag:'🇵🇦', missing:[],             players:{} },
+  { name:'Copa del Mundo',  code:'FWC', page:0,   flag:'🏆',  missing:[],           players:{} },
 ];
 
 const completedTeams = [
@@ -705,7 +785,7 @@ const completedTeams = [
    Migración: las que NO estaban en initialMissing = ya las
    tenía antes → se precargan en gotSet automáticamente
    ══════════════════════════════════════════════════════════ */
-const STORAGE_KEY = 'figuritas_matu_v9';
+const STORAGE_KEY = 'figuritas_matu_v13';
 const ALL_NUMS    = Array.from({length:20}, (_, i) => i + 1); // [1..20]
 const TOTAL_STICKERS = (teamsData.length + completedTeams.length) * 20; // todos los equipos × 20
 
@@ -839,23 +919,21 @@ function updateStats() {
     if(old!==faltan){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
   });
 
-  // Arco de progreso
+  // Barra LED de progreso
   const ring=document.getElementById('ringFill');
   const pctEl=document.getElementById('ringPct');
-  if(ring){
-    const circ=119.4; // 2πr con r=19
-    ring.style.strokeDasharray=circ;
-    ring.style.strokeDashoffset = circ - (circ * pct / 100);
-  }
+  if(ring) ring.style.width = pct+'%';
   if(pctEl) pctEl.textContent = pct+'%';
 
-  // Mini stats del dashboard
+  // Stats del scoreboard
   const completeCount = completedTeams.length +
     teamsData.filter(t => remainingFor(t).length === 0).length;
   const dashC = document.getElementById('dashComplete');
   const dashP = document.getElementById('dashPeg');
+  const rep2  = document.getElementById('badgeRep2');
   if(dashC) dashC.textContent = completeCount;
   if(dashP) dashP.textContent = tengo;
+  if(rep2)  rep2.textContent  = totalReps();
 
   // Badges de tabs
   document.getElementById('badgeFaltan').textContent = faltan;
